@@ -27,6 +27,9 @@ type Computer func(*sql.Selector)
 // Deployment is the predicate function for deployment builders.
 type Deployment func(*sql.Selector)
 
+// Firewall is the predicate function for firewall builders.
+type Firewall func(*sql.Selector)
+
 // LogicalDisk is the predicate function for logicaldisk builders.
 type LogicalDisk func(*sql.Selector)
 
@@ -98,6 +101,9 @@ type SoftwarePackage func(*sql.Selector)
 
 // SystemUpdate is the predicate function for systemupdate builders.
 type SystemUpdate func(*sql.Selector)
+
+// TPM is the predicate function for tpm builders.
+type TPM func(*sql.Selector)
 
 // Tag is the predicate function for tag builders.
 type Tag func(*sql.Selector)

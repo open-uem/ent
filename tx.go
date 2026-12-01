@@ -26,6 +26,8 @@ type Tx struct {
 	Computer *ComputerClient
 	// Deployment is the client for interacting with the Deployment builders.
 	Deployment *DeploymentClient
+	// Firewall is the client for interacting with the Firewall builders.
+	Firewall *FirewallClient
 	// LogicalDisk is the client for interacting with the LogicalDisk builders.
 	LogicalDisk *LogicalDiskClient
 	// MemorySlot is the client for interacting with the MemorySlot builders.
@@ -74,6 +76,8 @@ type Tx struct {
 	SoftwarePackage *SoftwarePackageClient
 	// SystemUpdate is the client for interacting with the SystemUpdate builders.
 	SystemUpdate *SystemUpdateClient
+	// TPM is the client for interacting with the TPM builders.
+	TPM *TPMClient
 	// Tag is the client for interacting with the Tag builders.
 	Tag *TagClient
 	// Task is the client for interacting with the Task builders.
@@ -226,6 +230,7 @@ func (tx *Tx) init() {
 	tx.Certificate = NewCertificateClient(tx.config)
 	tx.Computer = NewComputerClient(tx.config)
 	tx.Deployment = NewDeploymentClient(tx.config)
+	tx.Firewall = NewFirewallClient(tx.config)
 	tx.LogicalDisk = NewLogicalDiskClient(tx.config)
 	tx.MemorySlot = NewMemorySlotClient(tx.config)
 	tx.Metadata = NewMetadataClient(tx.config)
@@ -250,6 +255,7 @@ func (tx *Tx) init() {
 	tx.Site = NewSiteClient(tx.config)
 	tx.SoftwarePackage = NewSoftwarePackageClient(tx.config)
 	tx.SystemUpdate = NewSystemUpdateClient(tx.config)
+	tx.TPM = NewTPMClient(tx.config)
 	tx.Tag = NewTagClient(tx.config)
 	tx.Task = NewTaskClient(tx.config)
 	tx.TaskReport = NewTaskReportClient(tx.config)

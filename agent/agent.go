@@ -83,6 +83,10 @@ const (
 	EdgeSystemupdate = "systemupdate"
 	// EdgeAntivirus holds the string denoting the antivirus edge name in mutations.
 	EdgeAntivirus = "antivirus"
+	// EdgeFirewall holds the string denoting the firewall edge name in mutations.
+	EdgeFirewall = "firewall"
+	// EdgeTpm holds the string denoting the tpm edge name in mutations.
+	EdgeTpm = "tpm"
 	// EdgeLogicaldisks holds the string denoting the logicaldisks edge name in mutations.
 	EdgeLogicaldisks = "logicaldisks"
 	// EdgeApps holds the string denoting the apps edge name in mutations.
@@ -125,6 +129,10 @@ const (
 	SystemUpdateFieldID = "id"
 	// AntivirusFieldID holds the string denoting the ID field of the Antivirus.
 	AntivirusFieldID = "id"
+	// FirewallFieldID holds the string denoting the ID field of the Firewall.
+	FirewallFieldID = "id"
+	// TPMFieldID holds the string denoting the ID field of the TPM.
+	TPMFieldID = "id"
 	// LogicalDiskFieldID holds the string denoting the ID field of the LogicalDisk.
 	LogicalDiskFieldID = "id"
 	// AppFieldID holds the string denoting the ID field of the App.
@@ -189,6 +197,20 @@ const (
 	AntivirusInverseTable = "antiviri"
 	// AntivirusColumn is the table column denoting the antivirus relation/edge.
 	AntivirusColumn = "agent_antivirus"
+	// FirewallTable is the table that holds the firewall relation/edge.
+	FirewallTable = "firewalls"
+	// FirewallInverseTable is the table name for the Firewall entity.
+	// It exists in this package in order to avoid circular dependency with the "firewall" package.
+	FirewallInverseTable = "firewalls"
+	// FirewallColumn is the table column denoting the firewall relation/edge.
+	FirewallColumn = "agent_firewall"
+	// TpmTable is the table that holds the tpm relation/edge.
+	TpmTable = "tp_ms"
+	// TpmInverseTable is the table name for the TPM entity.
+	// It exists in this package in order to avoid circular dependency with the "tpm" package.
+	TpmInverseTable = "tp_ms"
+	// TpmColumn is the table column denoting the tpm relation/edge.
+	TpmColumn = "agent_tpm"
 	// LogicaldisksTable is the table that holds the logicaldisks relation/edge.
 	LogicaldisksTable = "logical_disks"
 	// LogicaldisksInverseTable is the table name for the LogicalDisk entity.
@@ -669,6 +691,20 @@ func ByAntivirusField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
+// ByFirewallField orders the results by firewall field.
+func ByFirewallField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newFirewallStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByTpmField orders the results by tpm field.
+func ByTpmField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newTpmStep(), sql.OrderByField(field, opts...))
+	}
+}
+
 // ByLogicaldisksCount orders the results by logicaldisks count.
 func ByLogicaldisksCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -918,6 +954,20 @@ func newAntivirusStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(AntivirusInverseTable, AntivirusFieldID),
 		sqlgraph.Edge(sqlgraph.O2O, false, AntivirusTable, AntivirusColumn),
+	)
+}
+func newFirewallStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(FirewallInverseTable, FirewallFieldID),
+		sqlgraph.Edge(sqlgraph.O2O, false, FirewallTable, FirewallColumn),
+	)
+}
+func newTpmStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(TpmInverseTable, TPMFieldID),
+		sqlgraph.Edge(sqlgraph.O2O, false, TpmTable, TpmColumn),
 	)
 }
 func newLogicaldisksStep() *sqlgraph.Step {

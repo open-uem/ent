@@ -83,6 +83,11 @@ func BitlockerStatus(v string) predicate.LogicalDisk {
 	return predicate.LogicalDisk(sql.FieldEQ(FieldBitlockerStatus, v))
 }
 
+// IsRemovable applies equality check predicate on the "is_removable" field. It's identical to IsRemovableEQ.
+func IsRemovable(v bool) predicate.LogicalDisk {
+	return predicate.LogicalDisk(sql.FieldEQ(FieldIsRemovable, v))
+}
+
 // LabelEQ applies the EQ predicate on the "label" field.
 func LabelEQ(v string) predicate.LogicalDisk {
 	return predicate.LogicalDisk(sql.FieldEQ(FieldLabel, v))
@@ -561,6 +566,26 @@ func BitlockerStatusEqualFold(v string) predicate.LogicalDisk {
 // BitlockerStatusContainsFold applies the ContainsFold predicate on the "bitlocker_status" field.
 func BitlockerStatusContainsFold(v string) predicate.LogicalDisk {
 	return predicate.LogicalDisk(sql.FieldContainsFold(FieldBitlockerStatus, v))
+}
+
+// IsRemovableEQ applies the EQ predicate on the "is_removable" field.
+func IsRemovableEQ(v bool) predicate.LogicalDisk {
+	return predicate.LogicalDisk(sql.FieldEQ(FieldIsRemovable, v))
+}
+
+// IsRemovableNEQ applies the NEQ predicate on the "is_removable" field.
+func IsRemovableNEQ(v bool) predicate.LogicalDisk {
+	return predicate.LogicalDisk(sql.FieldNEQ(FieldIsRemovable, v))
+}
+
+// IsRemovableIsNil applies the IsNil predicate on the "is_removable" field.
+func IsRemovableIsNil() predicate.LogicalDisk {
+	return predicate.LogicalDisk(sql.FieldIsNull(FieldIsRemovable))
+}
+
+// IsRemovableNotNil applies the NotNil predicate on the "is_removable" field.
+func IsRemovableNotNil() predicate.LogicalDisk {
+	return predicate.LogicalDisk(sql.FieldNotNull(FieldIsRemovable))
 }
 
 // HasOwner applies the HasEdge predicate on the "owner" edge.

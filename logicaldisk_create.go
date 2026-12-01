@@ -112,6 +112,20 @@ func (ldc *LogicalDiskCreate) SetNillableBitlockerStatus(s *string) *LogicalDisk
 	return ldc
 }
 
+// SetIsRemovable sets the "is_removable" field.
+func (ldc *LogicalDiskCreate) SetIsRemovable(b bool) *LogicalDiskCreate {
+	ldc.mutation.SetIsRemovable(b)
+	return ldc
+}
+
+// SetNillableIsRemovable sets the "is_removable" field if the given value is not nil.
+func (ldc *LogicalDiskCreate) SetNillableIsRemovable(b *bool) *LogicalDiskCreate {
+	if b != nil {
+		ldc.SetIsRemovable(*b)
+	}
+	return ldc
+}
+
 // SetOwnerID sets the "owner" edge to the Agent entity by ID.
 func (ldc *LogicalDiskCreate) SetOwnerID(id string) *LogicalDiskCreate {
 	ldc.mutation.SetOwnerID(id)
@@ -161,6 +175,10 @@ func (ldc *LogicalDiskCreate) defaults() {
 	if _, ok := ldc.mutation.Usage(); !ok {
 		v := logicaldisk.DefaultUsage
 		ldc.mutation.SetUsage(v)
+	}
+	if _, ok := ldc.mutation.IsRemovable(); !ok {
+		v := logicaldisk.DefaultIsRemovable
+		ldc.mutation.SetIsRemovable(v)
 	}
 }
 
@@ -229,6 +247,10 @@ func (ldc *LogicalDiskCreate) createSpec() (*LogicalDisk, *sqlgraph.CreateSpec) 
 	if value, ok := ldc.mutation.BitlockerStatus(); ok {
 		_spec.SetField(logicaldisk.FieldBitlockerStatus, field.TypeString, value)
 		_node.BitlockerStatus = value
+	}
+	if value, ok := ldc.mutation.IsRemovable(); ok {
+		_spec.SetField(logicaldisk.FieldIsRemovable, field.TypeBool, value)
+		_node.IsRemovable = value
 	}
 	if nodes := ldc.mutation.OwnerIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -419,6 +441,24 @@ func (u *LogicalDiskUpsert) ClearBitlockerStatus() *LogicalDiskUpsert {
 	return u
 }
 
+// SetIsRemovable sets the "is_removable" field.
+func (u *LogicalDiskUpsert) SetIsRemovable(v bool) *LogicalDiskUpsert {
+	u.Set(logicaldisk.FieldIsRemovable, v)
+	return u
+}
+
+// UpdateIsRemovable sets the "is_removable" field to the value that was provided on create.
+func (u *LogicalDiskUpsert) UpdateIsRemovable() *LogicalDiskUpsert {
+	u.SetExcluded(logicaldisk.FieldIsRemovable)
+	return u
+}
+
+// ClearIsRemovable clears the value of the "is_removable" field.
+func (u *LogicalDiskUpsert) ClearIsRemovable() *LogicalDiskUpsert {
+	u.SetNull(logicaldisk.FieldIsRemovable)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create.
 // Using this option is equivalent to using:
 //
@@ -596,6 +636,27 @@ func (u *LogicalDiskUpsertOne) UpdateBitlockerStatus() *LogicalDiskUpsertOne {
 func (u *LogicalDiskUpsertOne) ClearBitlockerStatus() *LogicalDiskUpsertOne {
 	return u.Update(func(s *LogicalDiskUpsert) {
 		s.ClearBitlockerStatus()
+	})
+}
+
+// SetIsRemovable sets the "is_removable" field.
+func (u *LogicalDiskUpsertOne) SetIsRemovable(v bool) *LogicalDiskUpsertOne {
+	return u.Update(func(s *LogicalDiskUpsert) {
+		s.SetIsRemovable(v)
+	})
+}
+
+// UpdateIsRemovable sets the "is_removable" field to the value that was provided on create.
+func (u *LogicalDiskUpsertOne) UpdateIsRemovable() *LogicalDiskUpsertOne {
+	return u.Update(func(s *LogicalDiskUpsert) {
+		s.UpdateIsRemovable()
+	})
+}
+
+// ClearIsRemovable clears the value of the "is_removable" field.
+func (u *LogicalDiskUpsertOne) ClearIsRemovable() *LogicalDiskUpsertOne {
+	return u.Update(func(s *LogicalDiskUpsert) {
+		s.ClearIsRemovable()
 	})
 }
 
@@ -940,6 +1001,27 @@ func (u *LogicalDiskUpsertBulk) UpdateBitlockerStatus() *LogicalDiskUpsertBulk {
 func (u *LogicalDiskUpsertBulk) ClearBitlockerStatus() *LogicalDiskUpsertBulk {
 	return u.Update(func(s *LogicalDiskUpsert) {
 		s.ClearBitlockerStatus()
+	})
+}
+
+// SetIsRemovable sets the "is_removable" field.
+func (u *LogicalDiskUpsertBulk) SetIsRemovable(v bool) *LogicalDiskUpsertBulk {
+	return u.Update(func(s *LogicalDiskUpsert) {
+		s.SetIsRemovable(v)
+	})
+}
+
+// UpdateIsRemovable sets the "is_removable" field to the value that was provided on create.
+func (u *LogicalDiskUpsertBulk) UpdateIsRemovable() *LogicalDiskUpsertBulk {
+	return u.Update(func(s *LogicalDiskUpsert) {
+		s.UpdateIsRemovable()
+	})
+}
+
+// ClearIsRemovable clears the value of the "is_removable" field.
+func (u *LogicalDiskUpsertBulk) ClearIsRemovable() *LogicalDiskUpsertBulk {
+	return u.Update(func(s *LogicalDiskUpsert) {
+		s.ClearIsRemovable()
 	})
 }
 

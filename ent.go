@@ -19,6 +19,7 @@ import (
 	"github.com/open-uem/ent/certificate"
 	"github.com/open-uem/ent/computer"
 	"github.com/open-uem/ent/deployment"
+	"github.com/open-uem/ent/firewall"
 	"github.com/open-uem/ent/logicaldisk"
 	"github.com/open-uem/ent/memoryslot"
 	"github.com/open-uem/ent/metadata"
@@ -47,6 +48,7 @@ import (
 	"github.com/open-uem/ent/task"
 	"github.com/open-uem/ent/taskreport"
 	"github.com/open-uem/ent/tenant"
+	"github.com/open-uem/ent/tpm"
 	"github.com/open-uem/ent/update"
 	"github.com/open-uem/ent/user"
 	"github.com/open-uem/ent/wingetconfigexclusion"
@@ -117,6 +119,7 @@ func checkColumn(table, column string) error {
 			certificate.Table:           certificate.ValidColumn,
 			computer.Table:              computer.ValidColumn,
 			deployment.Table:            deployment.ValidColumn,
+			firewall.Table:              firewall.ValidColumn,
 			logicaldisk.Table:           logicaldisk.ValidColumn,
 			memoryslot.Table:            memoryslot.ValidColumn,
 			metadata.Table:              metadata.ValidColumn,
@@ -141,6 +144,7 @@ func checkColumn(table, column string) error {
 			site.Table:                  site.ValidColumn,
 			softwarepackage.Table:       softwarepackage.ValidColumn,
 			systemupdate.Table:          systemupdate.ValidColumn,
+			tpm.Table:                   tpm.ValidColumn,
 			tag.Table:                   tag.ValidColumn,
 			task.Table:                  task.ValidColumn,
 			taskreport.Table:            taskreport.ValidColumn,
