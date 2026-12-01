@@ -200,6 +200,27 @@ var (
 			},
 		},
 	}
+	// FirewallsColumns holds the columns for the "firewalls" table.
+	FirewallsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "name", Type: field.TypeString},
+		{Name: "is_active", Type: field.TypeBool},
+		{Name: "agent_firewall", Type: field.TypeString, Unique: true},
+	}
+	// FirewallsTable holds the schema information for the "firewalls" table.
+	FirewallsTable = &schema.Table{
+		Name:       "firewalls",
+		Columns:    FirewallsColumns,
+		PrimaryKey: []*schema.Column{FirewallsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "firewalls_agents_firewall",
+				Columns:    []*schema.Column{FirewallsColumns[3]},
+				RefColumns: []*schema.Column{AgentsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
 	// LogicalDisksColumns holds the columns for the "logical_disks" table.
 	LogicalDisksColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -210,6 +231,7 @@ var (
 		{Name: "remaining_space_in_units", Type: field.TypeString, Nullable: true},
 		{Name: "volume_name", Type: field.TypeString, Nullable: true},
 		{Name: "bitlocker_status", Type: field.TypeString, Nullable: true},
+		{Name: "is_removable", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "agent_logicaldisks", Type: field.TypeString},
 	}
 	// LogicalDisksTable holds the schema information for the "logical_disks" table.
@@ -220,7 +242,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "logical_disks_agents_logicaldisks",
-				Columns:    []*schema.Column{LogicalDisksColumns[8]},
+				Columns:    []*schema.Column{LogicalDisksColumns[9]},
 				RefColumns: []*schema.Column{AgentsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -1257,6 +1279,7 @@ var (
 		CertificatesTable,
 		ComputersTable,
 		DeploymentsTable,
+		FirewallsTable,
 		LogicalDisksTable,
 		MemorySlotsTable,
 		MetadataTable,
@@ -1303,6 +1326,7 @@ func init() {
 	AppsTable.ForeignKeys[0].RefTable = AgentsTable
 	ComputersTable.ForeignKeys[0].RefTable = AgentsTable
 	DeploymentsTable.ForeignKeys[0].RefTable = AgentsTable
+	FirewallsTable.ForeignKeys[0].RefTable = AgentsTable
 	LogicalDisksTable.ForeignKeys[0].RefTable = AgentsTable
 	MemorySlotsTable.ForeignKeys[0].RefTable = AgentsTable
 	MetadataTable.ForeignKeys[0].RefTable = AgentsTable

@@ -17,6 +17,7 @@ import (
 	"github.com/open-uem/ent/app"
 	"github.com/open-uem/ent/computer"
 	"github.com/open-uem/ent/deployment"
+	"github.com/open-uem/ent/firewall"
 	"github.com/open-uem/ent/logicaldisk"
 	"github.com/open-uem/ent/memoryslot"
 	"github.com/open-uem/ent/metadata"
@@ -528,6 +529,25 @@ func (ac *AgentCreate) SetNillableAntivirusID(id *int) *AgentCreate {
 // SetAntivirus sets the "antivirus" edge to the Antivirus entity.
 func (ac *AgentCreate) SetAntivirus(a *Antivirus) *AgentCreate {
 	return ac.SetAntivirusID(a.ID)
+}
+
+// SetFirewallID sets the "firewall" edge to the Firewall entity by ID.
+func (ac *AgentCreate) SetFirewallID(id int) *AgentCreate {
+	ac.mutation.SetFirewallID(id)
+	return ac
+}
+
+// SetNillableFirewallID sets the "firewall" edge to the Firewall entity by ID if the given value is not nil.
+func (ac *AgentCreate) SetNillableFirewallID(id *int) *AgentCreate {
+	if id != nil {
+		ac = ac.SetFirewallID(*id)
+	}
+	return ac
+}
+
+// SetFirewall sets the "firewall" edge to the Firewall entity.
+func (ac *AgentCreate) SetFirewall(f *Firewall) *AgentCreate {
+	return ac.SetFirewallID(f.ID)
 }
 
 // AddLogicaldiskIDs adds the "logicaldisks" edge to the LogicalDisk entity by IDs.
@@ -1181,6 +1201,22 @@ func (ac *AgentCreate) createSpec() (*Agent, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(antivirus.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := ac.mutation.FirewallIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   agent.FirewallTable,
+			Columns: []string{agent.FirewallColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(firewall.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

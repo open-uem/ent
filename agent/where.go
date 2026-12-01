@@ -1812,6 +1812,29 @@ func HasAntivirusWith(preds ...predicate.Antivirus) predicate.Agent {
 	})
 }
 
+// HasFirewall applies the HasEdge predicate on the "firewall" edge.
+func HasFirewall() predicate.Agent {
+	return predicate.Agent(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, FirewallTable, FirewallColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasFirewallWith applies the HasEdge predicate on the "firewall" edge with a given conditions (other predicates).
+func HasFirewallWith(preds ...predicate.Firewall) predicate.Agent {
+	return predicate.Agent(func(s *sql.Selector) {
+		step := newFirewallStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasLogicaldisks applies the HasEdge predicate on the "logicaldisks" edge.
 func HasLogicaldisks() predicate.Agent {
 	return predicate.Agent(func(s *sql.Selector) {

@@ -27,6 +27,9 @@ type Computer func(*sql.Selector)
 // Deployment is the predicate function for deployment builders.
 type Deployment func(*sql.Selector)
 
+// Firewall is the predicate function for firewall builders.
+type Firewall func(*sql.Selector)
+
 // LogicalDisk is the predicate function for logicaldisk builders.
 type LogicalDisk func(*sql.Selector)
 

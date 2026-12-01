@@ -17,6 +17,7 @@ import (
 	"github.com/open-uem/ent/app"
 	"github.com/open-uem/ent/computer"
 	"github.com/open-uem/ent/deployment"
+	"github.com/open-uem/ent/firewall"
 	"github.com/open-uem/ent/logicaldisk"
 	"github.com/open-uem/ent/memoryslot"
 	"github.com/open-uem/ent/metadata"
@@ -48,6 +49,7 @@ type AgentQuery struct {
 	withOperatingsystem     *OperatingSystemQuery
 	withSystemupdate        *SystemUpdateQuery
 	withAntivirus           *AntivirusQuery
+	withFirewall            *FirewallQuery
 	withLogicaldisks        *LogicalDiskQuery
 	withApps                *AppQuery
 	withMonitors            *MonitorQuery
@@ -184,6 +186,28 @@ func (aq *AgentQuery) QueryAntivirus() *AntivirusQuery {
 			sqlgraph.From(agent.Table, agent.FieldID, selector),
 			sqlgraph.To(antivirus.Table, antivirus.FieldID),
 			sqlgraph.Edge(sqlgraph.O2O, false, agent.AntivirusTable, agent.AntivirusColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(aq.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryFirewall chains the current query on the "firewall" edge.
+func (aq *AgentQuery) QueryFirewall() *FirewallQuery {
+	query := (&FirewallClient{config: aq.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := aq.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := aq.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(agent.Table, agent.FieldID, selector),
+			sqlgraph.To(firewall.Table, firewall.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, agent.FirewallTable, agent.FirewallColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(aq.driver.Dialect(), step)
 		return fromU, nil
@@ -761,6 +785,7 @@ func (aq *AgentQuery) Clone() *AgentQuery {
 		withOperatingsystem:     aq.withOperatingsystem.Clone(),
 		withSystemupdate:        aq.withSystemupdate.Clone(),
 		withAntivirus:           aq.withAntivirus.Clone(),
+		withFirewall:            aq.withFirewall.Clone(),
 		withLogicaldisks:        aq.withLogicaldisks.Clone(),
 		withApps:                aq.withApps.Clone(),
 		withMonitors:            aq.withMonitors.Clone(),
@@ -826,6 +851,17 @@ func (aq *AgentQuery) WithAntivirus(opts ...func(*AntivirusQuery)) *AgentQuery {
 		opt(query)
 	}
 	aq.withAntivirus = query
+	return aq
+}
+
+// WithFirewall tells the query-builder to eager-load the nodes that are connected to
+// the "firewall" edge. The optional arguments are used to configure the query builder of the edge.
+func (aq *AgentQuery) WithFirewall(opts ...func(*FirewallQuery)) *AgentQuery {
+	query := (&FirewallClient{config: aq.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	aq.withFirewall = query
 	return aq
 }
 
@@ -1095,11 +1131,12 @@ func (aq *AgentQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Agent,
 		nodes       = []*Agent{}
 		withFKs     = aq.withFKs
 		_spec       = aq.querySpec()
-		loadedTypes = [21]bool{
+		loadedTypes = [22]bool{
 			aq.withComputer != nil,
 			aq.withOperatingsystem != nil,
 			aq.withSystemupdate != nil,
 			aq.withAntivirus != nil,
+			aq.withFirewall != nil,
 			aq.withLogicaldisks != nil,
 			aq.withApps != nil,
 			aq.withMonitors != nil,
@@ -1167,6 +1204,12 @@ func (aq *AgentQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Agent,
 	if query := aq.withAntivirus; query != nil {
 		if err := aq.loadAntivirus(ctx, query, nodes, nil,
 			func(n *Agent, e *Antivirus) { n.Edges.Antivirus = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := aq.withFirewall; query != nil {
+		if err := aq.loadFirewall(ctx, query, nodes, nil,
+			func(n *Agent, e *Firewall) { n.Edges.Firewall = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -1399,6 +1442,34 @@ func (aq *AgentQuery) loadAntivirus(ctx context.Context, query *AntivirusQuery, 
 		node, ok := nodeids[*fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "agent_antivirus" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (aq *AgentQuery) loadFirewall(ctx context.Context, query *FirewallQuery, nodes []*Agent, init func(*Agent), assign func(*Agent, *Firewall)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*Agent)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+	}
+	query.withFKs = true
+	query.Where(predicate.Firewall(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(agent.FirewallColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.agent_firewall
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "agent_firewall" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "agent_firewall" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}

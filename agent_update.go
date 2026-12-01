@@ -16,6 +16,7 @@ import (
 	"github.com/open-uem/ent/app"
 	"github.com/open-uem/ent/computer"
 	"github.com/open-uem/ent/deployment"
+	"github.com/open-uem/ent/firewall"
 	"github.com/open-uem/ent/logicaldisk"
 	"github.com/open-uem/ent/memoryslot"
 	"github.com/open-uem/ent/metadata"
@@ -696,6 +697,25 @@ func (au *AgentUpdate) SetAntivirus(a *Antivirus) *AgentUpdate {
 	return au.SetAntivirusID(a.ID)
 }
 
+// SetFirewallID sets the "firewall" edge to the Firewall entity by ID.
+func (au *AgentUpdate) SetFirewallID(id int) *AgentUpdate {
+	au.mutation.SetFirewallID(id)
+	return au
+}
+
+// SetNillableFirewallID sets the "firewall" edge to the Firewall entity by ID if the given value is not nil.
+func (au *AgentUpdate) SetNillableFirewallID(id *int) *AgentUpdate {
+	if id != nil {
+		au = au.SetFirewallID(*id)
+	}
+	return au
+}
+
+// SetFirewall sets the "firewall" edge to the Firewall entity.
+func (au *AgentUpdate) SetFirewall(f *Firewall) *AgentUpdate {
+	return au.SetFirewallID(f.ID)
+}
+
 // AddLogicaldiskIDs adds the "logicaldisks" edge to the LogicalDisk entity by IDs.
 func (au *AgentUpdate) AddLogicaldiskIDs(ids ...int) *AgentUpdate {
 	au.mutation.AddLogicaldiskIDs(ids...)
@@ -985,6 +1005,12 @@ func (au *AgentUpdate) ClearSystemupdate() *AgentUpdate {
 // ClearAntivirus clears the "antivirus" edge to the Antivirus entity.
 func (au *AgentUpdate) ClearAntivirus() *AgentUpdate {
 	au.mutation.ClearAntivirus()
+	return au
+}
+
+// ClearFirewall clears the "firewall" edge to the Firewall entity.
+func (au *AgentUpdate) ClearFirewall() *AgentUpdate {
+	au.mutation.ClearFirewall()
 	return au
 }
 
@@ -1659,6 +1685,35 @@ func (au *AgentUpdate) sqlSave(ctx context.Context) (n int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(antivirus.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if au.mutation.FirewallCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   agent.FirewallTable,
+			Columns: []string{agent.FirewallColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(firewall.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := au.mutation.FirewallIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   agent.FirewallTable,
+			Columns: []string{agent.FirewallColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(firewall.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -3067,6 +3122,25 @@ func (auo *AgentUpdateOne) SetAntivirus(a *Antivirus) *AgentUpdateOne {
 	return auo.SetAntivirusID(a.ID)
 }
 
+// SetFirewallID sets the "firewall" edge to the Firewall entity by ID.
+func (auo *AgentUpdateOne) SetFirewallID(id int) *AgentUpdateOne {
+	auo.mutation.SetFirewallID(id)
+	return auo
+}
+
+// SetNillableFirewallID sets the "firewall" edge to the Firewall entity by ID if the given value is not nil.
+func (auo *AgentUpdateOne) SetNillableFirewallID(id *int) *AgentUpdateOne {
+	if id != nil {
+		auo = auo.SetFirewallID(*id)
+	}
+	return auo
+}
+
+// SetFirewall sets the "firewall" edge to the Firewall entity.
+func (auo *AgentUpdateOne) SetFirewall(f *Firewall) *AgentUpdateOne {
+	return auo.SetFirewallID(f.ID)
+}
+
 // AddLogicaldiskIDs adds the "logicaldisks" edge to the LogicalDisk entity by IDs.
 func (auo *AgentUpdateOne) AddLogicaldiskIDs(ids ...int) *AgentUpdateOne {
 	auo.mutation.AddLogicaldiskIDs(ids...)
@@ -3356,6 +3430,12 @@ func (auo *AgentUpdateOne) ClearSystemupdate() *AgentUpdateOne {
 // ClearAntivirus clears the "antivirus" edge to the Antivirus entity.
 func (auo *AgentUpdateOne) ClearAntivirus() *AgentUpdateOne {
 	auo.mutation.ClearAntivirus()
+	return auo
+}
+
+// ClearFirewall clears the "firewall" edge to the Firewall entity.
+func (auo *AgentUpdateOne) ClearFirewall() *AgentUpdateOne {
+	auo.mutation.ClearFirewall()
 	return auo
 }
 
@@ -4060,6 +4140,35 @@ func (auo *AgentUpdateOne) sqlSave(ctx context.Context) (_node *Agent, err error
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(antivirus.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if auo.mutation.FirewallCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   agent.FirewallTable,
+			Columns: []string{agent.FirewallColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(firewall.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := auo.mutation.FirewallIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   agent.FirewallTable,
+			Columns: []string{agent.FirewallColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(firewall.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

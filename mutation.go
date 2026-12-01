@@ -19,6 +19,7 @@ import (
 	"github.com/open-uem/ent/certificate"
 	"github.com/open-uem/ent/computer"
 	"github.com/open-uem/ent/deployment"
+	"github.com/open-uem/ent/firewall"
 	"github.com/open-uem/ent/logicaldisk"
 	"github.com/open-uem/ent/memoryslot"
 	"github.com/open-uem/ent/metadata"
@@ -69,6 +70,7 @@ const (
 	TypeCertificate           = "Certificate"
 	TypeComputer              = "Computer"
 	TypeDeployment            = "Deployment"
+	TypeFirewall              = "Firewall"
 	TypeLogicalDisk           = "LogicalDisk"
 	TypeMemorySlot            = "MemorySlot"
 	TypeMetadata              = "Metadata"
@@ -147,6 +149,8 @@ type AgentMutation struct {
 	clearedsystemupdate        bool
 	antivirus                  *int
 	clearedantivirus           bool
+	firewall                   *int
+	clearedfirewall            bool
 	logicaldisks               map[int]struct{}
 	removedlogicaldisks        map[int]struct{}
 	clearedlogicaldisks        bool
@@ -1866,6 +1870,45 @@ func (m *AgentMutation) ResetAntivirus() {
 	m.clearedantivirus = false
 }
 
+// SetFirewallID sets the "firewall" edge to the Firewall entity by id.
+func (m *AgentMutation) SetFirewallID(id int) {
+	m.firewall = &id
+}
+
+// ClearFirewall clears the "firewall" edge to the Firewall entity.
+func (m *AgentMutation) ClearFirewall() {
+	m.clearedfirewall = true
+}
+
+// FirewallCleared reports if the "firewall" edge to the Firewall entity was cleared.
+func (m *AgentMutation) FirewallCleared() bool {
+	return m.clearedfirewall
+}
+
+// FirewallID returns the "firewall" edge ID in the mutation.
+func (m *AgentMutation) FirewallID() (id int, exists bool) {
+	if m.firewall != nil {
+		return *m.firewall, true
+	}
+	return
+}
+
+// FirewallIDs returns the "firewall" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// FirewallID instead. It exists only for internal usage by the builders.
+func (m *AgentMutation) FirewallIDs() (ids []int) {
+	if id := m.firewall; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetFirewall resets all changes to the "firewall" edge.
+func (m *AgentMutation) ResetFirewall() {
+	m.firewall = nil
+	m.clearedfirewall = false
+}
+
 // AddLogicaldiskIDs adds the "logicaldisks" edge to the LogicalDisk entity by ids.
 func (m *AgentMutation) AddLogicaldiskIDs(ids ...int) {
 	if m.logicaldisks == nil {
@@ -3533,7 +3576,7 @@ func (m *AgentMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *AgentMutation) AddedEdges() []string {
-	edges := make([]string, 0, 21)
+	edges := make([]string, 0, 22)
 	if m.computer != nil {
 		edges = append(edges, agent.EdgeComputer)
 	}
@@ -3545,6 +3588,9 @@ func (m *AgentMutation) AddedEdges() []string {
 	}
 	if m.antivirus != nil {
 		edges = append(edges, agent.EdgeAntivirus)
+	}
+	if m.firewall != nil {
+		edges = append(edges, agent.EdgeFirewall)
 	}
 	if m.logicaldisks != nil {
 		edges = append(edges, agent.EdgeLogicaldisks)
@@ -3618,6 +3664,10 @@ func (m *AgentMutation) AddedIDs(name string) []ent.Value {
 		}
 	case agent.EdgeAntivirus:
 		if id := m.antivirus; id != nil {
+			return []ent.Value{*id}
+		}
+	case agent.EdgeFirewall:
+		if id := m.firewall; id != nil {
 			return []ent.Value{*id}
 		}
 	case agent.EdgeLogicaldisks:
@@ -3724,7 +3774,7 @@ func (m *AgentMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *AgentMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 21)
+	edges := make([]string, 0, 22)
 	if m.removedlogicaldisks != nil {
 		edges = append(edges, agent.EdgeLogicaldisks)
 	}
@@ -3873,7 +3923,7 @@ func (m *AgentMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *AgentMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 21)
+	edges := make([]string, 0, 22)
 	if m.clearedcomputer {
 		edges = append(edges, agent.EdgeComputer)
 	}
@@ -3885,6 +3935,9 @@ func (m *AgentMutation) ClearedEdges() []string {
 	}
 	if m.clearedantivirus {
 		edges = append(edges, agent.EdgeAntivirus)
+	}
+	if m.clearedfirewall {
+		edges = append(edges, agent.EdgeFirewall)
 	}
 	if m.clearedlogicaldisks {
 		edges = append(edges, agent.EdgeLogicaldisks)
@@ -3952,6 +4005,8 @@ func (m *AgentMutation) EdgeCleared(name string) bool {
 		return m.clearedsystemupdate
 	case agent.EdgeAntivirus:
 		return m.clearedantivirus
+	case agent.EdgeFirewall:
+		return m.clearedfirewall
 	case agent.EdgeLogicaldisks:
 		return m.clearedlogicaldisks
 	case agent.EdgeApps:
@@ -4006,6 +4061,9 @@ func (m *AgentMutation) ClearEdge(name string) error {
 	case agent.EdgeAntivirus:
 		m.ClearAntivirus()
 		return nil
+	case agent.EdgeFirewall:
+		m.ClearFirewall()
+		return nil
 	case agent.EdgeRelease:
 		m.ClearRelease()
 		return nil
@@ -4031,6 +4089,9 @@ func (m *AgentMutation) ResetEdge(name string) error {
 		return nil
 	case agent.EdgeAntivirus:
 		m.ResetAntivirus()
+		return nil
+	case agent.EdgeFirewall:
+		m.ResetFirewall()
 		return nil
 	case agent.EdgeLogicaldisks:
 		m.ResetLogicaldisks()
@@ -8847,6 +8908,453 @@ func (m *DeploymentMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Deployment edge %s", name)
 }
 
+// FirewallMutation represents an operation that mutates the Firewall nodes in the graph.
+type FirewallMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *int
+	name          *string
+	is_active     *bool
+	clearedFields map[string]struct{}
+	owner         *string
+	clearedowner  bool
+	done          bool
+	oldValue      func(context.Context) (*Firewall, error)
+	predicates    []predicate.Firewall
+}
+
+var _ ent.Mutation = (*FirewallMutation)(nil)
+
+// firewallOption allows management of the mutation configuration using functional options.
+type firewallOption func(*FirewallMutation)
+
+// newFirewallMutation creates new mutation for the Firewall entity.
+func newFirewallMutation(c config, op Op, opts ...firewallOption) *FirewallMutation {
+	m := &FirewallMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeFirewall,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withFirewallID sets the ID field of the mutation.
+func withFirewallID(id int) firewallOption {
+	return func(m *FirewallMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *Firewall
+		)
+		m.oldValue = func(ctx context.Context) (*Firewall, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().Firewall.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withFirewall sets the old Firewall of the mutation.
+func withFirewall(node *Firewall) firewallOption {
+	return func(m *FirewallMutation) {
+		m.oldValue = func(context.Context) (*Firewall, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m FirewallMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m FirewallMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *FirewallMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *FirewallMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().Firewall.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetName sets the "name" field.
+func (m *FirewallMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *FirewallMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the Firewall entity.
+// If the Firewall object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FirewallMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *FirewallMutation) ResetName() {
+	m.name = nil
+}
+
+// SetIsActive sets the "is_active" field.
+func (m *FirewallMutation) SetIsActive(b bool) {
+	m.is_active = &b
+}
+
+// IsActive returns the value of the "is_active" field in the mutation.
+func (m *FirewallMutation) IsActive() (r bool, exists bool) {
+	v := m.is_active
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsActive returns the old "is_active" field's value of the Firewall entity.
+// If the Firewall object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FirewallMutation) OldIsActive(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsActive is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsActive requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsActive: %w", err)
+	}
+	return oldValue.IsActive, nil
+}
+
+// ResetIsActive resets all changes to the "is_active" field.
+func (m *FirewallMutation) ResetIsActive() {
+	m.is_active = nil
+}
+
+// SetOwnerID sets the "owner" edge to the Agent entity by id.
+func (m *FirewallMutation) SetOwnerID(id string) {
+	m.owner = &id
+}
+
+// ClearOwner clears the "owner" edge to the Agent entity.
+func (m *FirewallMutation) ClearOwner() {
+	m.clearedowner = true
+}
+
+// OwnerCleared reports if the "owner" edge to the Agent entity was cleared.
+func (m *FirewallMutation) OwnerCleared() bool {
+	return m.clearedowner
+}
+
+// OwnerID returns the "owner" edge ID in the mutation.
+func (m *FirewallMutation) OwnerID() (id string, exists bool) {
+	if m.owner != nil {
+		return *m.owner, true
+	}
+	return
+}
+
+// OwnerIDs returns the "owner" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// OwnerID instead. It exists only for internal usage by the builders.
+func (m *FirewallMutation) OwnerIDs() (ids []string) {
+	if id := m.owner; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetOwner resets all changes to the "owner" edge.
+func (m *FirewallMutation) ResetOwner() {
+	m.owner = nil
+	m.clearedowner = false
+}
+
+// Where appends a list predicates to the FirewallMutation builder.
+func (m *FirewallMutation) Where(ps ...predicate.Firewall) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the FirewallMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *FirewallMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.Firewall, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *FirewallMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *FirewallMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (Firewall).
+func (m *FirewallMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *FirewallMutation) Fields() []string {
+	fields := make([]string, 0, 2)
+	if m.name != nil {
+		fields = append(fields, firewall.FieldName)
+	}
+	if m.is_active != nil {
+		fields = append(fields, firewall.FieldIsActive)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *FirewallMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case firewall.FieldName:
+		return m.Name()
+	case firewall.FieldIsActive:
+		return m.IsActive()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *FirewallMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case firewall.FieldName:
+		return m.OldName(ctx)
+	case firewall.FieldIsActive:
+		return m.OldIsActive(ctx)
+	}
+	return nil, fmt.Errorf("unknown Firewall field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *FirewallMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case firewall.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case firewall.FieldIsActive:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsActive(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Firewall field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *FirewallMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *FirewallMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *FirewallMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown Firewall numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *FirewallMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *FirewallMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *FirewallMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown Firewall nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *FirewallMutation) ResetField(name string) error {
+	switch name {
+	case firewall.FieldName:
+		m.ResetName()
+		return nil
+	case firewall.FieldIsActive:
+		m.ResetIsActive()
+		return nil
+	}
+	return fmt.Errorf("unknown Firewall field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *FirewallMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.owner != nil {
+		edges = append(edges, firewall.EdgeOwner)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *FirewallMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case firewall.EdgeOwner:
+		if id := m.owner; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *FirewallMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *FirewallMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *FirewallMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedowner {
+		edges = append(edges, firewall.EdgeOwner)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *FirewallMutation) EdgeCleared(name string) bool {
+	switch name {
+	case firewall.EdgeOwner:
+		return m.clearedowner
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *FirewallMutation) ClearEdge(name string) error {
+	switch name {
+	case firewall.EdgeOwner:
+		m.ClearOwner()
+		return nil
+	}
+	return fmt.Errorf("unknown Firewall unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *FirewallMutation) ResetEdge(name string) error {
+	switch name {
+	case firewall.EdgeOwner:
+		m.ResetOwner()
+		return nil
+	}
+	return fmt.Errorf("unknown Firewall edge %s", name)
+}
+
 // LogicalDiskMutation represents an operation that mutates the LogicalDisk nodes in the graph.
 type LogicalDiskMutation struct {
 	config
@@ -8861,6 +9369,7 @@ type LogicalDiskMutation struct {
 	remaining_space_in_units *string
 	volume_name              *string
 	bitlocker_status         *string
+	is_removable             *bool
 	clearedFields            map[string]struct{}
 	owner                    *string
 	clearedowner             bool
@@ -9304,6 +9813,55 @@ func (m *LogicalDiskMutation) ResetBitlockerStatus() {
 	delete(m.clearedFields, logicaldisk.FieldBitlockerStatus)
 }
 
+// SetIsRemovable sets the "is_removable" field.
+func (m *LogicalDiskMutation) SetIsRemovable(b bool) {
+	m.is_removable = &b
+}
+
+// IsRemovable returns the value of the "is_removable" field in the mutation.
+func (m *LogicalDiskMutation) IsRemovable() (r bool, exists bool) {
+	v := m.is_removable
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsRemovable returns the old "is_removable" field's value of the LogicalDisk entity.
+// If the LogicalDisk object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LogicalDiskMutation) OldIsRemovable(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsRemovable is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsRemovable requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsRemovable: %w", err)
+	}
+	return oldValue.IsRemovable, nil
+}
+
+// ClearIsRemovable clears the value of the "is_removable" field.
+func (m *LogicalDiskMutation) ClearIsRemovable() {
+	m.is_removable = nil
+	m.clearedFields[logicaldisk.FieldIsRemovable] = struct{}{}
+}
+
+// IsRemovableCleared returns if the "is_removable" field was cleared in this mutation.
+func (m *LogicalDiskMutation) IsRemovableCleared() bool {
+	_, ok := m.clearedFields[logicaldisk.FieldIsRemovable]
+	return ok
+}
+
+// ResetIsRemovable resets all changes to the "is_removable" field.
+func (m *LogicalDiskMutation) ResetIsRemovable() {
+	m.is_removable = nil
+	delete(m.clearedFields, logicaldisk.FieldIsRemovable)
+}
+
 // SetOwnerID sets the "owner" edge to the Agent entity by id.
 func (m *LogicalDiskMutation) SetOwnerID(id string) {
 	m.owner = &id
@@ -9377,7 +9935,7 @@ func (m *LogicalDiskMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *LogicalDiskMutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 8)
 	if m.label != nil {
 		fields = append(fields, logicaldisk.FieldLabel)
 	}
@@ -9398,6 +9956,9 @@ func (m *LogicalDiskMutation) Fields() []string {
 	}
 	if m.bitlocker_status != nil {
 		fields = append(fields, logicaldisk.FieldBitlockerStatus)
+	}
+	if m.is_removable != nil {
+		fields = append(fields, logicaldisk.FieldIsRemovable)
 	}
 	return fields
 }
@@ -9421,6 +9982,8 @@ func (m *LogicalDiskMutation) Field(name string) (ent.Value, bool) {
 		return m.VolumeName()
 	case logicaldisk.FieldBitlockerStatus:
 		return m.BitlockerStatus()
+	case logicaldisk.FieldIsRemovable:
+		return m.IsRemovable()
 	}
 	return nil, false
 }
@@ -9444,6 +10007,8 @@ func (m *LogicalDiskMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldVolumeName(ctx)
 	case logicaldisk.FieldBitlockerStatus:
 		return m.OldBitlockerStatus(ctx)
+	case logicaldisk.FieldIsRemovable:
+		return m.OldIsRemovable(ctx)
 	}
 	return nil, fmt.Errorf("unknown LogicalDisk field %s", name)
 }
@@ -9501,6 +10066,13 @@ func (m *LogicalDiskMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetBitlockerStatus(v)
+		return nil
+	case logicaldisk.FieldIsRemovable:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsRemovable(v)
 		return nil
 	}
 	return fmt.Errorf("unknown LogicalDisk field %s", name)
@@ -9562,6 +10134,9 @@ func (m *LogicalDiskMutation) ClearedFields() []string {
 	if m.FieldCleared(logicaldisk.FieldBitlockerStatus) {
 		fields = append(fields, logicaldisk.FieldBitlockerStatus)
 	}
+	if m.FieldCleared(logicaldisk.FieldIsRemovable) {
+		fields = append(fields, logicaldisk.FieldIsRemovable)
+	}
 	return fields
 }
 
@@ -9591,6 +10166,9 @@ func (m *LogicalDiskMutation) ClearField(name string) error {
 	case logicaldisk.FieldBitlockerStatus:
 		m.ClearBitlockerStatus()
 		return nil
+	case logicaldisk.FieldIsRemovable:
+		m.ClearIsRemovable()
+		return nil
 	}
 	return fmt.Errorf("unknown LogicalDisk nullable field %s", name)
 }
@@ -9619,6 +10197,9 @@ func (m *LogicalDiskMutation) ResetField(name string) error {
 		return nil
 	case logicaldisk.FieldBitlockerStatus:
 		m.ResetBitlockerStatus()
+		return nil
+	case logicaldisk.FieldIsRemovable:
+		m.ResetIsRemovable()
 		return nil
 	}
 	return fmt.Errorf("unknown LogicalDisk field %s", name)
