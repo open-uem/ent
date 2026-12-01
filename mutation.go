@@ -8861,6 +8861,7 @@ type LogicalDiskMutation struct {
 	remaining_space_in_units *string
 	volume_name              *string
 	bitlocker_status         *string
+	is_removable             *bool
 	clearedFields            map[string]struct{}
 	owner                    *string
 	clearedowner             bool
@@ -9304,6 +9305,55 @@ func (m *LogicalDiskMutation) ResetBitlockerStatus() {
 	delete(m.clearedFields, logicaldisk.FieldBitlockerStatus)
 }
 
+// SetIsRemovable sets the "is_removable" field.
+func (m *LogicalDiskMutation) SetIsRemovable(b bool) {
+	m.is_removable = &b
+}
+
+// IsRemovable returns the value of the "is_removable" field in the mutation.
+func (m *LogicalDiskMutation) IsRemovable() (r bool, exists bool) {
+	v := m.is_removable
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsRemovable returns the old "is_removable" field's value of the LogicalDisk entity.
+// If the LogicalDisk object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LogicalDiskMutation) OldIsRemovable(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsRemovable is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsRemovable requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsRemovable: %w", err)
+	}
+	return oldValue.IsRemovable, nil
+}
+
+// ClearIsRemovable clears the value of the "is_removable" field.
+func (m *LogicalDiskMutation) ClearIsRemovable() {
+	m.is_removable = nil
+	m.clearedFields[logicaldisk.FieldIsRemovable] = struct{}{}
+}
+
+// IsRemovableCleared returns if the "is_removable" field was cleared in this mutation.
+func (m *LogicalDiskMutation) IsRemovableCleared() bool {
+	_, ok := m.clearedFields[logicaldisk.FieldIsRemovable]
+	return ok
+}
+
+// ResetIsRemovable resets all changes to the "is_removable" field.
+func (m *LogicalDiskMutation) ResetIsRemovable() {
+	m.is_removable = nil
+	delete(m.clearedFields, logicaldisk.FieldIsRemovable)
+}
+
 // SetOwnerID sets the "owner" edge to the Agent entity by id.
 func (m *LogicalDiskMutation) SetOwnerID(id string) {
 	m.owner = &id
@@ -9377,7 +9427,7 @@ func (m *LogicalDiskMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *LogicalDiskMutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 8)
 	if m.label != nil {
 		fields = append(fields, logicaldisk.FieldLabel)
 	}
@@ -9398,6 +9448,9 @@ func (m *LogicalDiskMutation) Fields() []string {
 	}
 	if m.bitlocker_status != nil {
 		fields = append(fields, logicaldisk.FieldBitlockerStatus)
+	}
+	if m.is_removable != nil {
+		fields = append(fields, logicaldisk.FieldIsRemovable)
 	}
 	return fields
 }
@@ -9421,6 +9474,8 @@ func (m *LogicalDiskMutation) Field(name string) (ent.Value, bool) {
 		return m.VolumeName()
 	case logicaldisk.FieldBitlockerStatus:
 		return m.BitlockerStatus()
+	case logicaldisk.FieldIsRemovable:
+		return m.IsRemovable()
 	}
 	return nil, false
 }
@@ -9444,6 +9499,8 @@ func (m *LogicalDiskMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldVolumeName(ctx)
 	case logicaldisk.FieldBitlockerStatus:
 		return m.OldBitlockerStatus(ctx)
+	case logicaldisk.FieldIsRemovable:
+		return m.OldIsRemovable(ctx)
 	}
 	return nil, fmt.Errorf("unknown LogicalDisk field %s", name)
 }
@@ -9501,6 +9558,13 @@ func (m *LogicalDiskMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetBitlockerStatus(v)
+		return nil
+	case logicaldisk.FieldIsRemovable:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsRemovable(v)
 		return nil
 	}
 	return fmt.Errorf("unknown LogicalDisk field %s", name)
@@ -9562,6 +9626,9 @@ func (m *LogicalDiskMutation) ClearedFields() []string {
 	if m.FieldCleared(logicaldisk.FieldBitlockerStatus) {
 		fields = append(fields, logicaldisk.FieldBitlockerStatus)
 	}
+	if m.FieldCleared(logicaldisk.FieldIsRemovable) {
+		fields = append(fields, logicaldisk.FieldIsRemovable)
+	}
 	return fields
 }
 
@@ -9591,6 +9658,9 @@ func (m *LogicalDiskMutation) ClearField(name string) error {
 	case logicaldisk.FieldBitlockerStatus:
 		m.ClearBitlockerStatus()
 		return nil
+	case logicaldisk.FieldIsRemovable:
+		m.ClearIsRemovable()
+		return nil
 	}
 	return fmt.Errorf("unknown LogicalDisk nullable field %s", name)
 }
@@ -9619,6 +9689,9 @@ func (m *LogicalDiskMutation) ResetField(name string) error {
 		return nil
 	case logicaldisk.FieldBitlockerStatus:
 		m.ResetBitlockerStatus()
+		return nil
+	case logicaldisk.FieldIsRemovable:
+		m.ResetIsRemovable()
 		return nil
 	}
 	return fmt.Errorf("unknown LogicalDisk field %s", name)
