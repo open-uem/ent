@@ -23,6 +23,8 @@ import (
 	"github.com/open-uem/ent/certificate"
 	"github.com/open-uem/ent/computer"
 	"github.com/open-uem/ent/deployment"
+	"github.com/open-uem/ent/firewall"
+	"github.com/open-uem/ent/graphicscard"
 	"github.com/open-uem/ent/logicaldisk"
 	"github.com/open-uem/ent/memoryslot"
 	"github.com/open-uem/ent/metadata"
@@ -51,6 +53,7 @@ import (
 	"github.com/open-uem/ent/task"
 	"github.com/open-uem/ent/taskreport"
 	"github.com/open-uem/ent/tenant"
+	"github.com/open-uem/ent/tpm"
 	"github.com/open-uem/ent/update"
 	"github.com/open-uem/ent/user"
 	"github.com/open-uem/ent/wingetconfigexclusion"
@@ -75,6 +78,10 @@ type Client struct {
 	Computer *ComputerClient
 	// Deployment is the client for interacting with the Deployment builders.
 	Deployment *DeploymentClient
+	// Firewall is the client for interacting with the Firewall builders.
+	Firewall *FirewallClient
+	// GraphicsCard is the client for interacting with the GraphicsCard builders.
+	GraphicsCard *GraphicsCardClient
 	// LogicalDisk is the client for interacting with the LogicalDisk builders.
 	LogicalDisk *LogicalDiskClient
 	// MemorySlot is the client for interacting with the MemorySlot builders.
@@ -123,6 +130,8 @@ type Client struct {
 	SoftwarePackage *SoftwarePackageClient
 	// SystemUpdate is the client for interacting with the SystemUpdate builders.
 	SystemUpdate *SystemUpdateClient
+	// TPM is the client for interacting with the TPM builders.
+	TPM *TPMClient
 	// Tag is the client for interacting with the Tag builders.
 	Tag *TagClient
 	// Task is the client for interacting with the Task builders.
@@ -155,6 +164,8 @@ func (c *Client) init() {
 	c.Certificate = NewCertificateClient(c.config)
 	c.Computer = NewComputerClient(c.config)
 	c.Deployment = NewDeploymentClient(c.config)
+	c.Firewall = NewFirewallClient(c.config)
+	c.GraphicsCard = NewGraphicsCardClient(c.config)
 	c.LogicalDisk = NewLogicalDiskClient(c.config)
 	c.MemorySlot = NewMemorySlotClient(c.config)
 	c.Metadata = NewMetadataClient(c.config)
@@ -179,6 +190,7 @@ func (c *Client) init() {
 	c.Site = NewSiteClient(c.config)
 	c.SoftwarePackage = NewSoftwarePackageClient(c.config)
 	c.SystemUpdate = NewSystemUpdateClient(c.config)
+	c.TPM = NewTPMClient(c.config)
 	c.Tag = NewTagClient(c.config)
 	c.Task = NewTaskClient(c.config)
 	c.TaskReport = NewTaskReportClient(c.config)
@@ -285,6 +297,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Certificate:           NewCertificateClient(cfg),
 		Computer:              NewComputerClient(cfg),
 		Deployment:            NewDeploymentClient(cfg),
+		Firewall:              NewFirewallClient(cfg),
+		GraphicsCard:          NewGraphicsCardClient(cfg),
 		LogicalDisk:           NewLogicalDiskClient(cfg),
 		MemorySlot:            NewMemorySlotClient(cfg),
 		Metadata:              NewMetadataClient(cfg),
@@ -309,6 +323,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Site:                  NewSiteClient(cfg),
 		SoftwarePackage:       NewSoftwarePackageClient(cfg),
 		SystemUpdate:          NewSystemUpdateClient(cfg),
+		TPM:                   NewTPMClient(cfg),
 		Tag:                   NewTagClient(cfg),
 		Task:                  NewTaskClient(cfg),
 		TaskReport:            NewTaskReportClient(cfg),
@@ -342,6 +357,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Certificate:           NewCertificateClient(cfg),
 		Computer:              NewComputerClient(cfg),
 		Deployment:            NewDeploymentClient(cfg),
+		Firewall:              NewFirewallClient(cfg),
+		GraphicsCard:          NewGraphicsCardClient(cfg),
 		LogicalDisk:           NewLogicalDiskClient(cfg),
 		MemorySlot:            NewMemorySlotClient(cfg),
 		Metadata:              NewMetadataClient(cfg),
@@ -366,6 +383,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Site:                  NewSiteClient(cfg),
 		SoftwarePackage:       NewSoftwarePackageClient(cfg),
 		SystemUpdate:          NewSystemUpdateClient(cfg),
+		TPM:                   NewTPMClient(cfg),
 		Tag:                   NewTagClient(cfg),
 		Task:                  NewTaskClient(cfg),
 		TaskReport:            NewTaskReportClient(cfg),
@@ -403,12 +421,13 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.Agent, c.Antivirus, c.App, c.Authentication, c.Certificate, c.Computer,
-		c.Deployment, c.LogicalDisk, c.MemorySlot, c.Metadata, c.Monitor, c.Netbird,
-		c.NetbirdSettings, c.NetworkAdapter, c.OperatingSystem, c.OrgMetadata,
-		c.PhysicalDisk, c.Printer, c.Profile, c.ProfileIssue, c.RecoveryCode,
-		c.Release, c.Revocation, c.Rustdesk, c.Server, c.Sessions, c.Settings, c.Share,
-		c.Site, c.SoftwarePackage, c.SystemUpdate, c.Tag, c.Task, c.TaskReport,
-		c.Tenant, c.Update, c.User, c.WingetConfigExclusion,
+		c.Deployment, c.Firewall, c.GraphicsCard, c.LogicalDisk, c.MemorySlot,
+		c.Metadata, c.Monitor, c.Netbird, c.NetbirdSettings, c.NetworkAdapter,
+		c.OperatingSystem, c.OrgMetadata, c.PhysicalDisk, c.Printer, c.Profile,
+		c.ProfileIssue, c.RecoveryCode, c.Release, c.Revocation, c.Rustdesk, c.Server,
+		c.Sessions, c.Settings, c.Share, c.Site, c.SoftwarePackage, c.SystemUpdate,
+		c.TPM, c.Tag, c.Task, c.TaskReport, c.Tenant, c.Update, c.User,
+		c.WingetConfigExclusion,
 	} {
 		n.Use(hooks...)
 	}
@@ -419,12 +438,13 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.Agent, c.Antivirus, c.App, c.Authentication, c.Certificate, c.Computer,
-		c.Deployment, c.LogicalDisk, c.MemorySlot, c.Metadata, c.Monitor, c.Netbird,
-		c.NetbirdSettings, c.NetworkAdapter, c.OperatingSystem, c.OrgMetadata,
-		c.PhysicalDisk, c.Printer, c.Profile, c.ProfileIssue, c.RecoveryCode,
-		c.Release, c.Revocation, c.Rustdesk, c.Server, c.Sessions, c.Settings, c.Share,
-		c.Site, c.SoftwarePackage, c.SystemUpdate, c.Tag, c.Task, c.TaskReport,
-		c.Tenant, c.Update, c.User, c.WingetConfigExclusion,
+		c.Deployment, c.Firewall, c.GraphicsCard, c.LogicalDisk, c.MemorySlot,
+		c.Metadata, c.Monitor, c.Netbird, c.NetbirdSettings, c.NetworkAdapter,
+		c.OperatingSystem, c.OrgMetadata, c.PhysicalDisk, c.Printer, c.Profile,
+		c.ProfileIssue, c.RecoveryCode, c.Release, c.Revocation, c.Rustdesk, c.Server,
+		c.Sessions, c.Settings, c.Share, c.Site, c.SoftwarePackage, c.SystemUpdate,
+		c.TPM, c.Tag, c.Task, c.TaskReport, c.Tenant, c.Update, c.User,
+		c.WingetConfigExclusion,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -447,6 +467,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Computer.mutate(ctx, m)
 	case *DeploymentMutation:
 		return c.Deployment.mutate(ctx, m)
+	case *FirewallMutation:
+		return c.Firewall.mutate(ctx, m)
+	case *GraphicsCardMutation:
+		return c.GraphicsCard.mutate(ctx, m)
 	case *LogicalDiskMutation:
 		return c.LogicalDisk.mutate(ctx, m)
 	case *MemorySlotMutation:
@@ -495,6 +519,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.SoftwarePackage.mutate(ctx, m)
 	case *SystemUpdateMutation:
 		return c.SystemUpdate.mutate(ctx, m)
+	case *TPMMutation:
+		return c.TPM.mutate(ctx, m)
 	case *TagMutation:
 		return c.Tag.mutate(ctx, m)
 	case *TaskMutation:
@@ -686,6 +712,38 @@ func (c *AgentClient) QueryAntivirus(a *Agent) *AntivirusQuery {
 	return query
 }
 
+// QueryFirewall queries the firewall edge of a Agent.
+func (c *AgentClient) QueryFirewall(a *Agent) *FirewallQuery {
+	query := (&FirewallClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := a.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(agent.Table, agent.FieldID, id),
+			sqlgraph.To(firewall.Table, firewall.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, agent.FirewallTable, agent.FirewallColumn),
+		)
+		fromV = sqlgraph.Neighbors(a.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTpm queries the tpm edge of a Agent.
+func (c *AgentClient) QueryTpm(a *Agent) *TPMQuery {
+	query := (&TPMClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := a.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(agent.Table, agent.FieldID, id),
+			sqlgraph.To(tpm.Table, tpm.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, agent.TpmTable, agent.TpmColumn),
+		)
+		fromV = sqlgraph.Neighbors(a.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryLogicaldisks queries the logicaldisks edge of a Agent.
 func (c *AgentClient) QueryLogicaldisks(a *Agent) *LogicalDiskQuery {
 	query := (&LogicalDiskClient{config: c.config}).Query()
@@ -727,6 +785,22 @@ func (c *AgentClient) QueryMonitors(a *Agent) *MonitorQuery {
 			sqlgraph.From(agent.Table, agent.FieldID, id),
 			sqlgraph.To(monitor.Table, monitor.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, agent.MonitorsTable, agent.MonitorsColumn),
+		)
+		fromV = sqlgraph.Neighbors(a.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryGraphicscards queries the graphicscards edge of a Agent.
+func (c *AgentClient) QueryGraphicscards(a *Agent) *GraphicsCardQuery {
+	query := (&GraphicsCardClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := a.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(agent.Table, agent.FieldID, id),
+			sqlgraph.To(graphicscard.Table, graphicscard.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, agent.GraphicscardsTable, agent.GraphicscardsColumn),
 		)
 		fromV = sqlgraph.Neighbors(a.driver.Dialect(), step)
 		return fromV, nil
@@ -1842,6 +1916,304 @@ func (c *DeploymentClient) mutate(ctx context.Context, m *DeploymentMutation) (V
 		return (&DeploymentDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Deployment mutation op: %q", m.Op())
+	}
+}
+
+// FirewallClient is a client for the Firewall schema.
+type FirewallClient struct {
+	config
+}
+
+// NewFirewallClient returns a client for the Firewall from the given config.
+func NewFirewallClient(c config) *FirewallClient {
+	return &FirewallClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `firewall.Hooks(f(g(h())))`.
+func (c *FirewallClient) Use(hooks ...Hook) {
+	c.hooks.Firewall = append(c.hooks.Firewall, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `firewall.Intercept(f(g(h())))`.
+func (c *FirewallClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Firewall = append(c.inters.Firewall, interceptors...)
+}
+
+// Create returns a builder for creating a Firewall entity.
+func (c *FirewallClient) Create() *FirewallCreate {
+	mutation := newFirewallMutation(c.config, OpCreate)
+	return &FirewallCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Firewall entities.
+func (c *FirewallClient) CreateBulk(builders ...*FirewallCreate) *FirewallCreateBulk {
+	return &FirewallCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *FirewallClient) MapCreateBulk(slice any, setFunc func(*FirewallCreate, int)) *FirewallCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &FirewallCreateBulk{err: fmt.Errorf("calling to FirewallClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*FirewallCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &FirewallCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Firewall.
+func (c *FirewallClient) Update() *FirewallUpdate {
+	mutation := newFirewallMutation(c.config, OpUpdate)
+	return &FirewallUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *FirewallClient) UpdateOne(f *Firewall) *FirewallUpdateOne {
+	mutation := newFirewallMutation(c.config, OpUpdateOne, withFirewall(f))
+	return &FirewallUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *FirewallClient) UpdateOneID(id int) *FirewallUpdateOne {
+	mutation := newFirewallMutation(c.config, OpUpdateOne, withFirewallID(id))
+	return &FirewallUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Firewall.
+func (c *FirewallClient) Delete() *FirewallDelete {
+	mutation := newFirewallMutation(c.config, OpDelete)
+	return &FirewallDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *FirewallClient) DeleteOne(f *Firewall) *FirewallDeleteOne {
+	return c.DeleteOneID(f.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *FirewallClient) DeleteOneID(id int) *FirewallDeleteOne {
+	builder := c.Delete().Where(firewall.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &FirewallDeleteOne{builder}
+}
+
+// Query returns a query builder for Firewall.
+func (c *FirewallClient) Query() *FirewallQuery {
+	return &FirewallQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeFirewall},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Firewall entity by its id.
+func (c *FirewallClient) Get(ctx context.Context, id int) (*Firewall, error) {
+	return c.Query().Where(firewall.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *FirewallClient) GetX(ctx context.Context, id int) *Firewall {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryOwner queries the owner edge of a Firewall.
+func (c *FirewallClient) QueryOwner(f *Firewall) *AgentQuery {
+	query := (&AgentClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := f.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(firewall.Table, firewall.FieldID, id),
+			sqlgraph.To(agent.Table, agent.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, firewall.OwnerTable, firewall.OwnerColumn),
+		)
+		fromV = sqlgraph.Neighbors(f.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *FirewallClient) Hooks() []Hook {
+	return c.hooks.Firewall
+}
+
+// Interceptors returns the client interceptors.
+func (c *FirewallClient) Interceptors() []Interceptor {
+	return c.inters.Firewall
+}
+
+func (c *FirewallClient) mutate(ctx context.Context, m *FirewallMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&FirewallCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&FirewallUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&FirewallUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&FirewallDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Firewall mutation op: %q", m.Op())
+	}
+}
+
+// GraphicsCardClient is a client for the GraphicsCard schema.
+type GraphicsCardClient struct {
+	config
+}
+
+// NewGraphicsCardClient returns a client for the GraphicsCard from the given config.
+func NewGraphicsCardClient(c config) *GraphicsCardClient {
+	return &GraphicsCardClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `graphicscard.Hooks(f(g(h())))`.
+func (c *GraphicsCardClient) Use(hooks ...Hook) {
+	c.hooks.GraphicsCard = append(c.hooks.GraphicsCard, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `graphicscard.Intercept(f(g(h())))`.
+func (c *GraphicsCardClient) Intercept(interceptors ...Interceptor) {
+	c.inters.GraphicsCard = append(c.inters.GraphicsCard, interceptors...)
+}
+
+// Create returns a builder for creating a GraphicsCard entity.
+func (c *GraphicsCardClient) Create() *GraphicsCardCreate {
+	mutation := newGraphicsCardMutation(c.config, OpCreate)
+	return &GraphicsCardCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of GraphicsCard entities.
+func (c *GraphicsCardClient) CreateBulk(builders ...*GraphicsCardCreate) *GraphicsCardCreateBulk {
+	return &GraphicsCardCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *GraphicsCardClient) MapCreateBulk(slice any, setFunc func(*GraphicsCardCreate, int)) *GraphicsCardCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &GraphicsCardCreateBulk{err: fmt.Errorf("calling to GraphicsCardClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*GraphicsCardCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &GraphicsCardCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for GraphicsCard.
+func (c *GraphicsCardClient) Update() *GraphicsCardUpdate {
+	mutation := newGraphicsCardMutation(c.config, OpUpdate)
+	return &GraphicsCardUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *GraphicsCardClient) UpdateOne(gc *GraphicsCard) *GraphicsCardUpdateOne {
+	mutation := newGraphicsCardMutation(c.config, OpUpdateOne, withGraphicsCard(gc))
+	return &GraphicsCardUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *GraphicsCardClient) UpdateOneID(id int) *GraphicsCardUpdateOne {
+	mutation := newGraphicsCardMutation(c.config, OpUpdateOne, withGraphicsCardID(id))
+	return &GraphicsCardUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for GraphicsCard.
+func (c *GraphicsCardClient) Delete() *GraphicsCardDelete {
+	mutation := newGraphicsCardMutation(c.config, OpDelete)
+	return &GraphicsCardDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *GraphicsCardClient) DeleteOne(gc *GraphicsCard) *GraphicsCardDeleteOne {
+	return c.DeleteOneID(gc.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *GraphicsCardClient) DeleteOneID(id int) *GraphicsCardDeleteOne {
+	builder := c.Delete().Where(graphicscard.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &GraphicsCardDeleteOne{builder}
+}
+
+// Query returns a query builder for GraphicsCard.
+func (c *GraphicsCardClient) Query() *GraphicsCardQuery {
+	return &GraphicsCardQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeGraphicsCard},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a GraphicsCard entity by its id.
+func (c *GraphicsCardClient) Get(ctx context.Context, id int) (*GraphicsCard, error) {
+	return c.Query().Where(graphicscard.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *GraphicsCardClient) GetX(ctx context.Context, id int) *GraphicsCard {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryOwner queries the owner edge of a GraphicsCard.
+func (c *GraphicsCardClient) QueryOwner(gc *GraphicsCard) *AgentQuery {
+	query := (&AgentClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := gc.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(graphicscard.Table, graphicscard.FieldID, id),
+			sqlgraph.To(agent.Table, agent.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, graphicscard.OwnerTable, graphicscard.OwnerColumn),
+		)
+		fromV = sqlgraph.Neighbors(gc.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *GraphicsCardClient) Hooks() []Hook {
+	return c.hooks.GraphicsCard
+}
+
+// Interceptors returns the client interceptors.
+func (c *GraphicsCardClient) Interceptors() []Interceptor {
+	return c.inters.GraphicsCard
+}
+
+func (c *GraphicsCardClient) mutate(ctx context.Context, m *GraphicsCardMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&GraphicsCardCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&GraphicsCardUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&GraphicsCardUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&GraphicsCardDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown GraphicsCard mutation op: %q", m.Op())
 	}
 }
 
@@ -5549,6 +5921,155 @@ func (c *SystemUpdateClient) mutate(ctx context.Context, m *SystemUpdateMutation
 	}
 }
 
+// TPMClient is a client for the TPM schema.
+type TPMClient struct {
+	config
+}
+
+// NewTPMClient returns a client for the TPM from the given config.
+func NewTPMClient(c config) *TPMClient {
+	return &TPMClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `tpm.Hooks(f(g(h())))`.
+func (c *TPMClient) Use(hooks ...Hook) {
+	c.hooks.TPM = append(c.hooks.TPM, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `tpm.Intercept(f(g(h())))`.
+func (c *TPMClient) Intercept(interceptors ...Interceptor) {
+	c.inters.TPM = append(c.inters.TPM, interceptors...)
+}
+
+// Create returns a builder for creating a TPM entity.
+func (c *TPMClient) Create() *TPMCreate {
+	mutation := newTPMMutation(c.config, OpCreate)
+	return &TPMCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of TPM entities.
+func (c *TPMClient) CreateBulk(builders ...*TPMCreate) *TPMCreateBulk {
+	return &TPMCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *TPMClient) MapCreateBulk(slice any, setFunc func(*TPMCreate, int)) *TPMCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &TPMCreateBulk{err: fmt.Errorf("calling to TPMClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*TPMCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &TPMCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for TPM.
+func (c *TPMClient) Update() *TPMUpdate {
+	mutation := newTPMMutation(c.config, OpUpdate)
+	return &TPMUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *TPMClient) UpdateOne(t *TPM) *TPMUpdateOne {
+	mutation := newTPMMutation(c.config, OpUpdateOne, withTPM(t))
+	return &TPMUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *TPMClient) UpdateOneID(id int) *TPMUpdateOne {
+	mutation := newTPMMutation(c.config, OpUpdateOne, withTPMID(id))
+	return &TPMUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for TPM.
+func (c *TPMClient) Delete() *TPMDelete {
+	mutation := newTPMMutation(c.config, OpDelete)
+	return &TPMDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *TPMClient) DeleteOne(t *TPM) *TPMDeleteOne {
+	return c.DeleteOneID(t.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *TPMClient) DeleteOneID(id int) *TPMDeleteOne {
+	builder := c.Delete().Where(tpm.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &TPMDeleteOne{builder}
+}
+
+// Query returns a query builder for TPM.
+func (c *TPMClient) Query() *TPMQuery {
+	return &TPMQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeTPM},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a TPM entity by its id.
+func (c *TPMClient) Get(ctx context.Context, id int) (*TPM, error) {
+	return c.Query().Where(tpm.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *TPMClient) GetX(ctx context.Context, id int) *TPM {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryOwner queries the owner edge of a TPM.
+func (c *TPMClient) QueryOwner(t *TPM) *AgentQuery {
+	query := (&AgentClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := t.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(tpm.Table, tpm.FieldID, id),
+			sqlgraph.To(agent.Table, agent.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, tpm.OwnerTable, tpm.OwnerColumn),
+		)
+		fromV = sqlgraph.Neighbors(t.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *TPMClient) Hooks() []Hook {
+	return c.hooks.TPM
+}
+
+// Interceptors returns the client interceptors.
+func (c *TPMClient) Interceptors() []Interceptor {
+	return c.inters.TPM
+}
+
+func (c *TPMClient) mutate(ctx context.Context, m *TPMMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&TPMCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&TPMUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&TPMUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&TPMDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown TPM mutation op: %q", m.Op())
+	}
+}
+
 // TagClient is a client for the Tag schema.
 type TagClient struct {
 	config
@@ -6820,18 +7341,19 @@ func (c *WingetConfigExclusionClient) mutate(ctx context.Context, m *WingetConfi
 type (
 	hooks struct {
 		Agent, Antivirus, App, Authentication, Certificate, Computer, Deployment,
-		LogicalDisk, MemorySlot, Metadata, Monitor, Netbird, NetbirdSettings,
-		NetworkAdapter, OperatingSystem, OrgMetadata, PhysicalDisk, Printer, Profile,
-		ProfileIssue, RecoveryCode, Release, Revocation, Rustdesk, Server, Sessions,
-		Settings, Share, Site, SoftwarePackage, SystemUpdate, Tag, Task, TaskReport,
-		Tenant, Update, User, WingetConfigExclusion []ent.Hook
+		Firewall, GraphicsCard, LogicalDisk, MemorySlot, Metadata, Monitor, Netbird,
+		NetbirdSettings, NetworkAdapter, OperatingSystem, OrgMetadata, PhysicalDisk,
+		Printer, Profile, ProfileIssue, RecoveryCode, Release, Revocation, Rustdesk,
+		Server, Sessions, Settings, Share, Site, SoftwarePackage, SystemUpdate, TPM,
+		Tag, Task, TaskReport, Tenant, Update, User, WingetConfigExclusion []ent.Hook
 	}
 	inters struct {
 		Agent, Antivirus, App, Authentication, Certificate, Computer, Deployment,
-		LogicalDisk, MemorySlot, Metadata, Monitor, Netbird, NetbirdSettings,
-		NetworkAdapter, OperatingSystem, OrgMetadata, PhysicalDisk, Printer, Profile,
-		ProfileIssue, RecoveryCode, Release, Revocation, Rustdesk, Server, Sessions,
-		Settings, Share, Site, SoftwarePackage, SystemUpdate, Tag, Task, TaskReport,
-		Tenant, Update, User, WingetConfigExclusion []ent.Interceptor
+		Firewall, GraphicsCard, LogicalDisk, MemorySlot, Metadata, Monitor, Netbird,
+		NetbirdSettings, NetworkAdapter, OperatingSystem, OrgMetadata, PhysicalDisk,
+		Printer, Profile, ProfileIssue, RecoveryCode, Release, Revocation, Rustdesk,
+		Server, Sessions, Settings, Share, Site, SoftwarePackage, SystemUpdate, TPM,
+		Tag, Task, TaskReport, Tenant, Update, User,
+		WingetConfigExclusion []ent.Interceptor
 	}
 )

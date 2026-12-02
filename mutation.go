@@ -19,6 +19,8 @@ import (
 	"github.com/open-uem/ent/certificate"
 	"github.com/open-uem/ent/computer"
 	"github.com/open-uem/ent/deployment"
+	"github.com/open-uem/ent/firewall"
+	"github.com/open-uem/ent/graphicscard"
 	"github.com/open-uem/ent/logicaldisk"
 	"github.com/open-uem/ent/memoryslot"
 	"github.com/open-uem/ent/metadata"
@@ -48,6 +50,7 @@ import (
 	"github.com/open-uem/ent/task"
 	"github.com/open-uem/ent/taskreport"
 	"github.com/open-uem/ent/tenant"
+	"github.com/open-uem/ent/tpm"
 	"github.com/open-uem/ent/update"
 	"github.com/open-uem/ent/user"
 	"github.com/open-uem/ent/wingetconfigexclusion"
@@ -69,6 +72,8 @@ const (
 	TypeCertificate           = "Certificate"
 	TypeComputer              = "Computer"
 	TypeDeployment            = "Deployment"
+	TypeFirewall              = "Firewall"
+	TypeGraphicsCard          = "GraphicsCard"
 	TypeLogicalDisk           = "LogicalDisk"
 	TypeMemorySlot            = "MemorySlot"
 	TypeMetadata              = "Metadata"
@@ -93,6 +98,7 @@ const (
 	TypeSite                  = "Site"
 	TypeSoftwarePackage       = "SoftwarePackage"
 	TypeSystemUpdate          = "SystemUpdate"
+	TypeTPM                   = "TPM"
 	TypeTag                   = "Tag"
 	TypeTask                  = "Task"
 	TypeTaskReport            = "TaskReport"
@@ -147,6 +153,10 @@ type AgentMutation struct {
 	clearedsystemupdate        bool
 	antivirus                  *int
 	clearedantivirus           bool
+	firewall                   *int
+	clearedfirewall            bool
+	tpm                        *int
+	clearedtpm                 bool
 	logicaldisks               map[int]struct{}
 	removedlogicaldisks        map[int]struct{}
 	clearedlogicaldisks        bool
@@ -156,6 +166,9 @@ type AgentMutation struct {
 	monitors                   map[int]struct{}
 	removedmonitors            map[int]struct{}
 	clearedmonitors            bool
+	graphicscards              map[int]struct{}
+	removedgraphicscards       map[int]struct{}
+	clearedgraphicscards       bool
 	shares                     map[int]struct{}
 	removedshares              map[int]struct{}
 	clearedshares              bool
@@ -1866,6 +1879,84 @@ func (m *AgentMutation) ResetAntivirus() {
 	m.clearedantivirus = false
 }
 
+// SetFirewallID sets the "firewall" edge to the Firewall entity by id.
+func (m *AgentMutation) SetFirewallID(id int) {
+	m.firewall = &id
+}
+
+// ClearFirewall clears the "firewall" edge to the Firewall entity.
+func (m *AgentMutation) ClearFirewall() {
+	m.clearedfirewall = true
+}
+
+// FirewallCleared reports if the "firewall" edge to the Firewall entity was cleared.
+func (m *AgentMutation) FirewallCleared() bool {
+	return m.clearedfirewall
+}
+
+// FirewallID returns the "firewall" edge ID in the mutation.
+func (m *AgentMutation) FirewallID() (id int, exists bool) {
+	if m.firewall != nil {
+		return *m.firewall, true
+	}
+	return
+}
+
+// FirewallIDs returns the "firewall" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// FirewallID instead. It exists only for internal usage by the builders.
+func (m *AgentMutation) FirewallIDs() (ids []int) {
+	if id := m.firewall; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetFirewall resets all changes to the "firewall" edge.
+func (m *AgentMutation) ResetFirewall() {
+	m.firewall = nil
+	m.clearedfirewall = false
+}
+
+// SetTpmID sets the "tpm" edge to the TPM entity by id.
+func (m *AgentMutation) SetTpmID(id int) {
+	m.tpm = &id
+}
+
+// ClearTpm clears the "tpm" edge to the TPM entity.
+func (m *AgentMutation) ClearTpm() {
+	m.clearedtpm = true
+}
+
+// TpmCleared reports if the "tpm" edge to the TPM entity was cleared.
+func (m *AgentMutation) TpmCleared() bool {
+	return m.clearedtpm
+}
+
+// TpmID returns the "tpm" edge ID in the mutation.
+func (m *AgentMutation) TpmID() (id int, exists bool) {
+	if m.tpm != nil {
+		return *m.tpm, true
+	}
+	return
+}
+
+// TpmIDs returns the "tpm" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// TpmID instead. It exists only for internal usage by the builders.
+func (m *AgentMutation) TpmIDs() (ids []int) {
+	if id := m.tpm; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetTpm resets all changes to the "tpm" edge.
+func (m *AgentMutation) ResetTpm() {
+	m.tpm = nil
+	m.clearedtpm = false
+}
+
 // AddLogicaldiskIDs adds the "logicaldisks" edge to the LogicalDisk entity by ids.
 func (m *AgentMutation) AddLogicaldiskIDs(ids ...int) {
 	if m.logicaldisks == nil {
@@ -2026,6 +2117,60 @@ func (m *AgentMutation) ResetMonitors() {
 	m.monitors = nil
 	m.clearedmonitors = false
 	m.removedmonitors = nil
+}
+
+// AddGraphicscardIDs adds the "graphicscards" edge to the GraphicsCard entity by ids.
+func (m *AgentMutation) AddGraphicscardIDs(ids ...int) {
+	if m.graphicscards == nil {
+		m.graphicscards = make(map[int]struct{})
+	}
+	for i := range ids {
+		m.graphicscards[ids[i]] = struct{}{}
+	}
+}
+
+// ClearGraphicscards clears the "graphicscards" edge to the GraphicsCard entity.
+func (m *AgentMutation) ClearGraphicscards() {
+	m.clearedgraphicscards = true
+}
+
+// GraphicscardsCleared reports if the "graphicscards" edge to the GraphicsCard entity was cleared.
+func (m *AgentMutation) GraphicscardsCleared() bool {
+	return m.clearedgraphicscards
+}
+
+// RemoveGraphicscardIDs removes the "graphicscards" edge to the GraphicsCard entity by IDs.
+func (m *AgentMutation) RemoveGraphicscardIDs(ids ...int) {
+	if m.removedgraphicscards == nil {
+		m.removedgraphicscards = make(map[int]struct{})
+	}
+	for i := range ids {
+		delete(m.graphicscards, ids[i])
+		m.removedgraphicscards[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedGraphicscards returns the removed IDs of the "graphicscards" edge to the GraphicsCard entity.
+func (m *AgentMutation) RemovedGraphicscardsIDs() (ids []int) {
+	for id := range m.removedgraphicscards {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// GraphicscardsIDs returns the "graphicscards" edge IDs in the mutation.
+func (m *AgentMutation) GraphicscardsIDs() (ids []int) {
+	for id := range m.graphicscards {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetGraphicscards resets all changes to the "graphicscards" edge.
+func (m *AgentMutation) ResetGraphicscards() {
+	m.graphicscards = nil
+	m.clearedgraphicscards = false
+	m.removedgraphicscards = nil
 }
 
 // AddShareIDs adds the "shares" edge to the Share entity by ids.
@@ -3533,7 +3678,7 @@ func (m *AgentMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *AgentMutation) AddedEdges() []string {
-	edges := make([]string, 0, 21)
+	edges := make([]string, 0, 24)
 	if m.computer != nil {
 		edges = append(edges, agent.EdgeComputer)
 	}
@@ -3546,6 +3691,12 @@ func (m *AgentMutation) AddedEdges() []string {
 	if m.antivirus != nil {
 		edges = append(edges, agent.EdgeAntivirus)
 	}
+	if m.firewall != nil {
+		edges = append(edges, agent.EdgeFirewall)
+	}
+	if m.tpm != nil {
+		edges = append(edges, agent.EdgeTpm)
+	}
 	if m.logicaldisks != nil {
 		edges = append(edges, agent.EdgeLogicaldisks)
 	}
@@ -3554,6 +3705,9 @@ func (m *AgentMutation) AddedEdges() []string {
 	}
 	if m.monitors != nil {
 		edges = append(edges, agent.EdgeMonitors)
+	}
+	if m.graphicscards != nil {
+		edges = append(edges, agent.EdgeGraphicscards)
 	}
 	if m.shares != nil {
 		edges = append(edges, agent.EdgeShares)
@@ -3620,6 +3774,14 @@ func (m *AgentMutation) AddedIDs(name string) []ent.Value {
 		if id := m.antivirus; id != nil {
 			return []ent.Value{*id}
 		}
+	case agent.EdgeFirewall:
+		if id := m.firewall; id != nil {
+			return []ent.Value{*id}
+		}
+	case agent.EdgeTpm:
+		if id := m.tpm; id != nil {
+			return []ent.Value{*id}
+		}
 	case agent.EdgeLogicaldisks:
 		ids := make([]ent.Value, 0, len(m.logicaldisks))
 		for id := range m.logicaldisks {
@@ -3635,6 +3797,12 @@ func (m *AgentMutation) AddedIDs(name string) []ent.Value {
 	case agent.EdgeMonitors:
 		ids := make([]ent.Value, 0, len(m.monitors))
 		for id := range m.monitors {
+			ids = append(ids, id)
+		}
+		return ids
+	case agent.EdgeGraphicscards:
+		ids := make([]ent.Value, 0, len(m.graphicscards))
+		for id := range m.graphicscards {
 			ids = append(ids, id)
 		}
 		return ids
@@ -3724,7 +3892,7 @@ func (m *AgentMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *AgentMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 21)
+	edges := make([]string, 0, 24)
 	if m.removedlogicaldisks != nil {
 		edges = append(edges, agent.EdgeLogicaldisks)
 	}
@@ -3733,6 +3901,9 @@ func (m *AgentMutation) RemovedEdges() []string {
 	}
 	if m.removedmonitors != nil {
 		edges = append(edges, agent.EdgeMonitors)
+	}
+	if m.removedgraphicscards != nil {
+		edges = append(edges, agent.EdgeGraphicscards)
 	}
 	if m.removedshares != nil {
 		edges = append(edges, agent.EdgeShares)
@@ -3792,6 +3963,12 @@ func (m *AgentMutation) RemovedIDs(name string) []ent.Value {
 	case agent.EdgeMonitors:
 		ids := make([]ent.Value, 0, len(m.removedmonitors))
 		for id := range m.removedmonitors {
+			ids = append(ids, id)
+		}
+		return ids
+	case agent.EdgeGraphicscards:
+		ids := make([]ent.Value, 0, len(m.removedgraphicscards))
+		for id := range m.removedgraphicscards {
 			ids = append(ids, id)
 		}
 		return ids
@@ -3873,7 +4050,7 @@ func (m *AgentMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *AgentMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 21)
+	edges := make([]string, 0, 24)
 	if m.clearedcomputer {
 		edges = append(edges, agent.EdgeComputer)
 	}
@@ -3886,6 +4063,12 @@ func (m *AgentMutation) ClearedEdges() []string {
 	if m.clearedantivirus {
 		edges = append(edges, agent.EdgeAntivirus)
 	}
+	if m.clearedfirewall {
+		edges = append(edges, agent.EdgeFirewall)
+	}
+	if m.clearedtpm {
+		edges = append(edges, agent.EdgeTpm)
+	}
 	if m.clearedlogicaldisks {
 		edges = append(edges, agent.EdgeLogicaldisks)
 	}
@@ -3894,6 +4077,9 @@ func (m *AgentMutation) ClearedEdges() []string {
 	}
 	if m.clearedmonitors {
 		edges = append(edges, agent.EdgeMonitors)
+	}
+	if m.clearedgraphicscards {
+		edges = append(edges, agent.EdgeGraphicscards)
 	}
 	if m.clearedshares {
 		edges = append(edges, agent.EdgeShares)
@@ -3952,12 +4138,18 @@ func (m *AgentMutation) EdgeCleared(name string) bool {
 		return m.clearedsystemupdate
 	case agent.EdgeAntivirus:
 		return m.clearedantivirus
+	case agent.EdgeFirewall:
+		return m.clearedfirewall
+	case agent.EdgeTpm:
+		return m.clearedtpm
 	case agent.EdgeLogicaldisks:
 		return m.clearedlogicaldisks
 	case agent.EdgeApps:
 		return m.clearedapps
 	case agent.EdgeMonitors:
 		return m.clearedmonitors
+	case agent.EdgeGraphicscards:
+		return m.clearedgraphicscards
 	case agent.EdgeShares:
 		return m.clearedshares
 	case agent.EdgePrinters:
@@ -4006,6 +4198,12 @@ func (m *AgentMutation) ClearEdge(name string) error {
 	case agent.EdgeAntivirus:
 		m.ClearAntivirus()
 		return nil
+	case agent.EdgeFirewall:
+		m.ClearFirewall()
+		return nil
+	case agent.EdgeTpm:
+		m.ClearTpm()
+		return nil
 	case agent.EdgeRelease:
 		m.ClearRelease()
 		return nil
@@ -4032,6 +4230,12 @@ func (m *AgentMutation) ResetEdge(name string) error {
 	case agent.EdgeAntivirus:
 		m.ResetAntivirus()
 		return nil
+	case agent.EdgeFirewall:
+		m.ResetFirewall()
+		return nil
+	case agent.EdgeTpm:
+		m.ResetTpm()
+		return nil
 	case agent.EdgeLogicaldisks:
 		m.ResetLogicaldisks()
 		return nil
@@ -4040,6 +4244,9 @@ func (m *AgentMutation) ResetEdge(name string) error {
 		return nil
 	case agent.EdgeMonitors:
 		m.ResetMonitors()
+		return nil
+	case agent.EdgeGraphicscards:
+		m.ResetGraphicscards()
 		return nil
 	case agent.EdgeShares:
 		m.ResetShares()
@@ -8847,6 +9054,1087 @@ func (m *DeploymentMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Deployment edge %s", name)
 }
 
+// FirewallMutation represents an operation that mutates the Firewall nodes in the graph.
+type FirewallMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *int
+	name          *string
+	is_active     *bool
+	clearedFields map[string]struct{}
+	owner         *string
+	clearedowner  bool
+	done          bool
+	oldValue      func(context.Context) (*Firewall, error)
+	predicates    []predicate.Firewall
+}
+
+var _ ent.Mutation = (*FirewallMutation)(nil)
+
+// firewallOption allows management of the mutation configuration using functional options.
+type firewallOption func(*FirewallMutation)
+
+// newFirewallMutation creates new mutation for the Firewall entity.
+func newFirewallMutation(c config, op Op, opts ...firewallOption) *FirewallMutation {
+	m := &FirewallMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeFirewall,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withFirewallID sets the ID field of the mutation.
+func withFirewallID(id int) firewallOption {
+	return func(m *FirewallMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *Firewall
+		)
+		m.oldValue = func(ctx context.Context) (*Firewall, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().Firewall.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withFirewall sets the old Firewall of the mutation.
+func withFirewall(node *Firewall) firewallOption {
+	return func(m *FirewallMutation) {
+		m.oldValue = func(context.Context) (*Firewall, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m FirewallMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m FirewallMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *FirewallMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *FirewallMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().Firewall.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetName sets the "name" field.
+func (m *FirewallMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *FirewallMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the Firewall entity.
+// If the Firewall object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FirewallMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *FirewallMutation) ResetName() {
+	m.name = nil
+}
+
+// SetIsActive sets the "is_active" field.
+func (m *FirewallMutation) SetIsActive(b bool) {
+	m.is_active = &b
+}
+
+// IsActive returns the value of the "is_active" field in the mutation.
+func (m *FirewallMutation) IsActive() (r bool, exists bool) {
+	v := m.is_active
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsActive returns the old "is_active" field's value of the Firewall entity.
+// If the Firewall object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FirewallMutation) OldIsActive(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsActive is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsActive requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsActive: %w", err)
+	}
+	return oldValue.IsActive, nil
+}
+
+// ResetIsActive resets all changes to the "is_active" field.
+func (m *FirewallMutation) ResetIsActive() {
+	m.is_active = nil
+}
+
+// SetOwnerID sets the "owner" edge to the Agent entity by id.
+func (m *FirewallMutation) SetOwnerID(id string) {
+	m.owner = &id
+}
+
+// ClearOwner clears the "owner" edge to the Agent entity.
+func (m *FirewallMutation) ClearOwner() {
+	m.clearedowner = true
+}
+
+// OwnerCleared reports if the "owner" edge to the Agent entity was cleared.
+func (m *FirewallMutation) OwnerCleared() bool {
+	return m.clearedowner
+}
+
+// OwnerID returns the "owner" edge ID in the mutation.
+func (m *FirewallMutation) OwnerID() (id string, exists bool) {
+	if m.owner != nil {
+		return *m.owner, true
+	}
+	return
+}
+
+// OwnerIDs returns the "owner" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// OwnerID instead. It exists only for internal usage by the builders.
+func (m *FirewallMutation) OwnerIDs() (ids []string) {
+	if id := m.owner; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetOwner resets all changes to the "owner" edge.
+func (m *FirewallMutation) ResetOwner() {
+	m.owner = nil
+	m.clearedowner = false
+}
+
+// Where appends a list predicates to the FirewallMutation builder.
+func (m *FirewallMutation) Where(ps ...predicate.Firewall) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the FirewallMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *FirewallMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.Firewall, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *FirewallMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *FirewallMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (Firewall).
+func (m *FirewallMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *FirewallMutation) Fields() []string {
+	fields := make([]string, 0, 2)
+	if m.name != nil {
+		fields = append(fields, firewall.FieldName)
+	}
+	if m.is_active != nil {
+		fields = append(fields, firewall.FieldIsActive)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *FirewallMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case firewall.FieldName:
+		return m.Name()
+	case firewall.FieldIsActive:
+		return m.IsActive()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *FirewallMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case firewall.FieldName:
+		return m.OldName(ctx)
+	case firewall.FieldIsActive:
+		return m.OldIsActive(ctx)
+	}
+	return nil, fmt.Errorf("unknown Firewall field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *FirewallMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case firewall.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case firewall.FieldIsActive:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsActive(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Firewall field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *FirewallMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *FirewallMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *FirewallMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown Firewall numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *FirewallMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *FirewallMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *FirewallMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown Firewall nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *FirewallMutation) ResetField(name string) error {
+	switch name {
+	case firewall.FieldName:
+		m.ResetName()
+		return nil
+	case firewall.FieldIsActive:
+		m.ResetIsActive()
+		return nil
+	}
+	return fmt.Errorf("unknown Firewall field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *FirewallMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.owner != nil {
+		edges = append(edges, firewall.EdgeOwner)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *FirewallMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case firewall.EdgeOwner:
+		if id := m.owner; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *FirewallMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *FirewallMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *FirewallMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedowner {
+		edges = append(edges, firewall.EdgeOwner)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *FirewallMutation) EdgeCleared(name string) bool {
+	switch name {
+	case firewall.EdgeOwner:
+		return m.clearedowner
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *FirewallMutation) ClearEdge(name string) error {
+	switch name {
+	case firewall.EdgeOwner:
+		m.ClearOwner()
+		return nil
+	}
+	return fmt.Errorf("unknown Firewall unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *FirewallMutation) ResetEdge(name string) error {
+	switch name {
+	case firewall.EdgeOwner:
+		m.ResetOwner()
+		return nil
+	}
+	return fmt.Errorf("unknown Firewall edge %s", name)
+}
+
+// GraphicsCardMutation represents an operation that mutates the GraphicsCard nodes in the graph.
+type GraphicsCardMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *int
+	model          *string
+	vendor         *string
+	memory         *string
+	driver_version *string
+	clearedFields  map[string]struct{}
+	owner          *string
+	clearedowner   bool
+	done           bool
+	oldValue       func(context.Context) (*GraphicsCard, error)
+	predicates     []predicate.GraphicsCard
+}
+
+var _ ent.Mutation = (*GraphicsCardMutation)(nil)
+
+// graphicscardOption allows management of the mutation configuration using functional options.
+type graphicscardOption func(*GraphicsCardMutation)
+
+// newGraphicsCardMutation creates new mutation for the GraphicsCard entity.
+func newGraphicsCardMutation(c config, op Op, opts ...graphicscardOption) *GraphicsCardMutation {
+	m := &GraphicsCardMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeGraphicsCard,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withGraphicsCardID sets the ID field of the mutation.
+func withGraphicsCardID(id int) graphicscardOption {
+	return func(m *GraphicsCardMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *GraphicsCard
+		)
+		m.oldValue = func(ctx context.Context) (*GraphicsCard, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().GraphicsCard.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withGraphicsCard sets the old GraphicsCard of the mutation.
+func withGraphicsCard(node *GraphicsCard) graphicscardOption {
+	return func(m *GraphicsCardMutation) {
+		m.oldValue = func(context.Context) (*GraphicsCard, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m GraphicsCardMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m GraphicsCardMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *GraphicsCardMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *GraphicsCardMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().GraphicsCard.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetModel sets the "model" field.
+func (m *GraphicsCardMutation) SetModel(s string) {
+	m.model = &s
+}
+
+// Model returns the value of the "model" field in the mutation.
+func (m *GraphicsCardMutation) Model() (r string, exists bool) {
+	v := m.model
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldModel returns the old "model" field's value of the GraphicsCard entity.
+// If the GraphicsCard object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GraphicsCardMutation) OldModel(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldModel is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldModel requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldModel: %w", err)
+	}
+	return oldValue.Model, nil
+}
+
+// ClearModel clears the value of the "model" field.
+func (m *GraphicsCardMutation) ClearModel() {
+	m.model = nil
+	m.clearedFields[graphicscard.FieldModel] = struct{}{}
+}
+
+// ModelCleared returns if the "model" field was cleared in this mutation.
+func (m *GraphicsCardMutation) ModelCleared() bool {
+	_, ok := m.clearedFields[graphicscard.FieldModel]
+	return ok
+}
+
+// ResetModel resets all changes to the "model" field.
+func (m *GraphicsCardMutation) ResetModel() {
+	m.model = nil
+	delete(m.clearedFields, graphicscard.FieldModel)
+}
+
+// SetVendor sets the "vendor" field.
+func (m *GraphicsCardMutation) SetVendor(s string) {
+	m.vendor = &s
+}
+
+// Vendor returns the value of the "vendor" field in the mutation.
+func (m *GraphicsCardMutation) Vendor() (r string, exists bool) {
+	v := m.vendor
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldVendor returns the old "vendor" field's value of the GraphicsCard entity.
+// If the GraphicsCard object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GraphicsCardMutation) OldVendor(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldVendor is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldVendor requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVendor: %w", err)
+	}
+	return oldValue.Vendor, nil
+}
+
+// ClearVendor clears the value of the "vendor" field.
+func (m *GraphicsCardMutation) ClearVendor() {
+	m.vendor = nil
+	m.clearedFields[graphicscard.FieldVendor] = struct{}{}
+}
+
+// VendorCleared returns if the "vendor" field was cleared in this mutation.
+func (m *GraphicsCardMutation) VendorCleared() bool {
+	_, ok := m.clearedFields[graphicscard.FieldVendor]
+	return ok
+}
+
+// ResetVendor resets all changes to the "vendor" field.
+func (m *GraphicsCardMutation) ResetVendor() {
+	m.vendor = nil
+	delete(m.clearedFields, graphicscard.FieldVendor)
+}
+
+// SetMemory sets the "memory" field.
+func (m *GraphicsCardMutation) SetMemory(s string) {
+	m.memory = &s
+}
+
+// Memory returns the value of the "memory" field in the mutation.
+func (m *GraphicsCardMutation) Memory() (r string, exists bool) {
+	v := m.memory
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMemory returns the old "memory" field's value of the GraphicsCard entity.
+// If the GraphicsCard object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GraphicsCardMutation) OldMemory(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMemory is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMemory requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMemory: %w", err)
+	}
+	return oldValue.Memory, nil
+}
+
+// ClearMemory clears the value of the "memory" field.
+func (m *GraphicsCardMutation) ClearMemory() {
+	m.memory = nil
+	m.clearedFields[graphicscard.FieldMemory] = struct{}{}
+}
+
+// MemoryCleared returns if the "memory" field was cleared in this mutation.
+func (m *GraphicsCardMutation) MemoryCleared() bool {
+	_, ok := m.clearedFields[graphicscard.FieldMemory]
+	return ok
+}
+
+// ResetMemory resets all changes to the "memory" field.
+func (m *GraphicsCardMutation) ResetMemory() {
+	m.memory = nil
+	delete(m.clearedFields, graphicscard.FieldMemory)
+}
+
+// SetDriverVersion sets the "driver_version" field.
+func (m *GraphicsCardMutation) SetDriverVersion(s string) {
+	m.driver_version = &s
+}
+
+// DriverVersion returns the value of the "driver_version" field in the mutation.
+func (m *GraphicsCardMutation) DriverVersion() (r string, exists bool) {
+	v := m.driver_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDriverVersion returns the old "driver_version" field's value of the GraphicsCard entity.
+// If the GraphicsCard object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GraphicsCardMutation) OldDriverVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDriverVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDriverVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDriverVersion: %w", err)
+	}
+	return oldValue.DriverVersion, nil
+}
+
+// ClearDriverVersion clears the value of the "driver_version" field.
+func (m *GraphicsCardMutation) ClearDriverVersion() {
+	m.driver_version = nil
+	m.clearedFields[graphicscard.FieldDriverVersion] = struct{}{}
+}
+
+// DriverVersionCleared returns if the "driver_version" field was cleared in this mutation.
+func (m *GraphicsCardMutation) DriverVersionCleared() bool {
+	_, ok := m.clearedFields[graphicscard.FieldDriverVersion]
+	return ok
+}
+
+// ResetDriverVersion resets all changes to the "driver_version" field.
+func (m *GraphicsCardMutation) ResetDriverVersion() {
+	m.driver_version = nil
+	delete(m.clearedFields, graphicscard.FieldDriverVersion)
+}
+
+// SetOwnerID sets the "owner" edge to the Agent entity by id.
+func (m *GraphicsCardMutation) SetOwnerID(id string) {
+	m.owner = &id
+}
+
+// ClearOwner clears the "owner" edge to the Agent entity.
+func (m *GraphicsCardMutation) ClearOwner() {
+	m.clearedowner = true
+}
+
+// OwnerCleared reports if the "owner" edge to the Agent entity was cleared.
+func (m *GraphicsCardMutation) OwnerCleared() bool {
+	return m.clearedowner
+}
+
+// OwnerID returns the "owner" edge ID in the mutation.
+func (m *GraphicsCardMutation) OwnerID() (id string, exists bool) {
+	if m.owner != nil {
+		return *m.owner, true
+	}
+	return
+}
+
+// OwnerIDs returns the "owner" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// OwnerID instead. It exists only for internal usage by the builders.
+func (m *GraphicsCardMutation) OwnerIDs() (ids []string) {
+	if id := m.owner; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetOwner resets all changes to the "owner" edge.
+func (m *GraphicsCardMutation) ResetOwner() {
+	m.owner = nil
+	m.clearedowner = false
+}
+
+// Where appends a list predicates to the GraphicsCardMutation builder.
+func (m *GraphicsCardMutation) Where(ps ...predicate.GraphicsCard) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the GraphicsCardMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *GraphicsCardMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.GraphicsCard, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *GraphicsCardMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *GraphicsCardMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (GraphicsCard).
+func (m *GraphicsCardMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *GraphicsCardMutation) Fields() []string {
+	fields := make([]string, 0, 4)
+	if m.model != nil {
+		fields = append(fields, graphicscard.FieldModel)
+	}
+	if m.vendor != nil {
+		fields = append(fields, graphicscard.FieldVendor)
+	}
+	if m.memory != nil {
+		fields = append(fields, graphicscard.FieldMemory)
+	}
+	if m.driver_version != nil {
+		fields = append(fields, graphicscard.FieldDriverVersion)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *GraphicsCardMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case graphicscard.FieldModel:
+		return m.Model()
+	case graphicscard.FieldVendor:
+		return m.Vendor()
+	case graphicscard.FieldMemory:
+		return m.Memory()
+	case graphicscard.FieldDriverVersion:
+		return m.DriverVersion()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *GraphicsCardMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case graphicscard.FieldModel:
+		return m.OldModel(ctx)
+	case graphicscard.FieldVendor:
+		return m.OldVendor(ctx)
+	case graphicscard.FieldMemory:
+		return m.OldMemory(ctx)
+	case graphicscard.FieldDriverVersion:
+		return m.OldDriverVersion(ctx)
+	}
+	return nil, fmt.Errorf("unknown GraphicsCard field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *GraphicsCardMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case graphicscard.FieldModel:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetModel(v)
+		return nil
+	case graphicscard.FieldVendor:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVendor(v)
+		return nil
+	case graphicscard.FieldMemory:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMemory(v)
+		return nil
+	case graphicscard.FieldDriverVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDriverVersion(v)
+		return nil
+	}
+	return fmt.Errorf("unknown GraphicsCard field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *GraphicsCardMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *GraphicsCardMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *GraphicsCardMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown GraphicsCard numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *GraphicsCardMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(graphicscard.FieldModel) {
+		fields = append(fields, graphicscard.FieldModel)
+	}
+	if m.FieldCleared(graphicscard.FieldVendor) {
+		fields = append(fields, graphicscard.FieldVendor)
+	}
+	if m.FieldCleared(graphicscard.FieldMemory) {
+		fields = append(fields, graphicscard.FieldMemory)
+	}
+	if m.FieldCleared(graphicscard.FieldDriverVersion) {
+		fields = append(fields, graphicscard.FieldDriverVersion)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *GraphicsCardMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *GraphicsCardMutation) ClearField(name string) error {
+	switch name {
+	case graphicscard.FieldModel:
+		m.ClearModel()
+		return nil
+	case graphicscard.FieldVendor:
+		m.ClearVendor()
+		return nil
+	case graphicscard.FieldMemory:
+		m.ClearMemory()
+		return nil
+	case graphicscard.FieldDriverVersion:
+		m.ClearDriverVersion()
+		return nil
+	}
+	return fmt.Errorf("unknown GraphicsCard nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *GraphicsCardMutation) ResetField(name string) error {
+	switch name {
+	case graphicscard.FieldModel:
+		m.ResetModel()
+		return nil
+	case graphicscard.FieldVendor:
+		m.ResetVendor()
+		return nil
+	case graphicscard.FieldMemory:
+		m.ResetMemory()
+		return nil
+	case graphicscard.FieldDriverVersion:
+		m.ResetDriverVersion()
+		return nil
+	}
+	return fmt.Errorf("unknown GraphicsCard field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *GraphicsCardMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.owner != nil {
+		edges = append(edges, graphicscard.EdgeOwner)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *GraphicsCardMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case graphicscard.EdgeOwner:
+		if id := m.owner; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *GraphicsCardMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *GraphicsCardMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *GraphicsCardMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedowner {
+		edges = append(edges, graphicscard.EdgeOwner)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *GraphicsCardMutation) EdgeCleared(name string) bool {
+	switch name {
+	case graphicscard.EdgeOwner:
+		return m.clearedowner
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *GraphicsCardMutation) ClearEdge(name string) error {
+	switch name {
+	case graphicscard.EdgeOwner:
+		m.ClearOwner()
+		return nil
+	}
+	return fmt.Errorf("unknown GraphicsCard unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *GraphicsCardMutation) ResetEdge(name string) error {
+	switch name {
+	case graphicscard.EdgeOwner:
+		m.ResetOwner()
+		return nil
+	}
+	return fmt.Errorf("unknown GraphicsCard edge %s", name)
+}
+
 // LogicalDiskMutation represents an operation that mutates the LogicalDisk nodes in the graph.
 type LogicalDiskMutation struct {
 	config
@@ -8861,6 +10149,7 @@ type LogicalDiskMutation struct {
 	remaining_space_in_units *string
 	volume_name              *string
 	bitlocker_status         *string
+	is_removable             *bool
 	clearedFields            map[string]struct{}
 	owner                    *string
 	clearedowner             bool
@@ -9304,6 +10593,55 @@ func (m *LogicalDiskMutation) ResetBitlockerStatus() {
 	delete(m.clearedFields, logicaldisk.FieldBitlockerStatus)
 }
 
+// SetIsRemovable sets the "is_removable" field.
+func (m *LogicalDiskMutation) SetIsRemovable(b bool) {
+	m.is_removable = &b
+}
+
+// IsRemovable returns the value of the "is_removable" field in the mutation.
+func (m *LogicalDiskMutation) IsRemovable() (r bool, exists bool) {
+	v := m.is_removable
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsRemovable returns the old "is_removable" field's value of the LogicalDisk entity.
+// If the LogicalDisk object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LogicalDiskMutation) OldIsRemovable(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsRemovable is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsRemovable requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsRemovable: %w", err)
+	}
+	return oldValue.IsRemovable, nil
+}
+
+// ClearIsRemovable clears the value of the "is_removable" field.
+func (m *LogicalDiskMutation) ClearIsRemovable() {
+	m.is_removable = nil
+	m.clearedFields[logicaldisk.FieldIsRemovable] = struct{}{}
+}
+
+// IsRemovableCleared returns if the "is_removable" field was cleared in this mutation.
+func (m *LogicalDiskMutation) IsRemovableCleared() bool {
+	_, ok := m.clearedFields[logicaldisk.FieldIsRemovable]
+	return ok
+}
+
+// ResetIsRemovable resets all changes to the "is_removable" field.
+func (m *LogicalDiskMutation) ResetIsRemovable() {
+	m.is_removable = nil
+	delete(m.clearedFields, logicaldisk.FieldIsRemovable)
+}
+
 // SetOwnerID sets the "owner" edge to the Agent entity by id.
 func (m *LogicalDiskMutation) SetOwnerID(id string) {
 	m.owner = &id
@@ -9377,7 +10715,7 @@ func (m *LogicalDiskMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *LogicalDiskMutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 8)
 	if m.label != nil {
 		fields = append(fields, logicaldisk.FieldLabel)
 	}
@@ -9398,6 +10736,9 @@ func (m *LogicalDiskMutation) Fields() []string {
 	}
 	if m.bitlocker_status != nil {
 		fields = append(fields, logicaldisk.FieldBitlockerStatus)
+	}
+	if m.is_removable != nil {
+		fields = append(fields, logicaldisk.FieldIsRemovable)
 	}
 	return fields
 }
@@ -9421,6 +10762,8 @@ func (m *LogicalDiskMutation) Field(name string) (ent.Value, bool) {
 		return m.VolumeName()
 	case logicaldisk.FieldBitlockerStatus:
 		return m.BitlockerStatus()
+	case logicaldisk.FieldIsRemovable:
+		return m.IsRemovable()
 	}
 	return nil, false
 }
@@ -9444,6 +10787,8 @@ func (m *LogicalDiskMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldVolumeName(ctx)
 	case logicaldisk.FieldBitlockerStatus:
 		return m.OldBitlockerStatus(ctx)
+	case logicaldisk.FieldIsRemovable:
+		return m.OldIsRemovable(ctx)
 	}
 	return nil, fmt.Errorf("unknown LogicalDisk field %s", name)
 }
@@ -9501,6 +10846,13 @@ func (m *LogicalDiskMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetBitlockerStatus(v)
+		return nil
+	case logicaldisk.FieldIsRemovable:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsRemovable(v)
 		return nil
 	}
 	return fmt.Errorf("unknown LogicalDisk field %s", name)
@@ -9562,6 +10914,9 @@ func (m *LogicalDiskMutation) ClearedFields() []string {
 	if m.FieldCleared(logicaldisk.FieldBitlockerStatus) {
 		fields = append(fields, logicaldisk.FieldBitlockerStatus)
 	}
+	if m.FieldCleared(logicaldisk.FieldIsRemovable) {
+		fields = append(fields, logicaldisk.FieldIsRemovable)
+	}
 	return fields
 }
 
@@ -9591,6 +10946,9 @@ func (m *LogicalDiskMutation) ClearField(name string) error {
 	case logicaldisk.FieldBitlockerStatus:
 		m.ClearBitlockerStatus()
 		return nil
+	case logicaldisk.FieldIsRemovable:
+		m.ClearIsRemovable()
+		return nil
 	}
 	return fmt.Errorf("unknown LogicalDisk nullable field %s", name)
 }
@@ -9619,6 +10977,9 @@ func (m *LogicalDiskMutation) ResetField(name string) error {
 		return nil
 	case logicaldisk.FieldBitlockerStatus:
 		m.ResetBitlockerStatus()
+		return nil
+	case logicaldisk.FieldIsRemovable:
+		m.ResetIsRemovable()
 		return nil
 	}
 	return fmt.Errorf("unknown LogicalDisk field %s", name)
@@ -30295,6 +31656,615 @@ func (m *SystemUpdateMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown SystemUpdate edge %s", name)
+}
+
+// TPMMutation represents an operation that mutates the TPM nodes in the graph.
+type TPMMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *int
+	is_present    *bool
+	is_activated  *bool
+	is_enabled    *bool
+	is_owned      *bool
+	version       *string
+	clearedFields map[string]struct{}
+	owner         *string
+	clearedowner  bool
+	done          bool
+	oldValue      func(context.Context) (*TPM, error)
+	predicates    []predicate.TPM
+}
+
+var _ ent.Mutation = (*TPMMutation)(nil)
+
+// tpmOption allows management of the mutation configuration using functional options.
+type tpmOption func(*TPMMutation)
+
+// newTPMMutation creates new mutation for the TPM entity.
+func newTPMMutation(c config, op Op, opts ...tpmOption) *TPMMutation {
+	m := &TPMMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeTPM,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withTPMID sets the ID field of the mutation.
+func withTPMID(id int) tpmOption {
+	return func(m *TPMMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *TPM
+		)
+		m.oldValue = func(ctx context.Context) (*TPM, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().TPM.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withTPM sets the old TPM of the mutation.
+func withTPM(node *TPM) tpmOption {
+	return func(m *TPMMutation) {
+		m.oldValue = func(context.Context) (*TPM, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m TPMMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m TPMMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *TPMMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *TPMMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().TPM.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetIsPresent sets the "is_present" field.
+func (m *TPMMutation) SetIsPresent(b bool) {
+	m.is_present = &b
+}
+
+// IsPresent returns the value of the "is_present" field in the mutation.
+func (m *TPMMutation) IsPresent() (r bool, exists bool) {
+	v := m.is_present
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsPresent returns the old "is_present" field's value of the TPM entity.
+// If the TPM object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TPMMutation) OldIsPresent(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsPresent is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsPresent requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsPresent: %w", err)
+	}
+	return oldValue.IsPresent, nil
+}
+
+// ResetIsPresent resets all changes to the "is_present" field.
+func (m *TPMMutation) ResetIsPresent() {
+	m.is_present = nil
+}
+
+// SetIsActivated sets the "is_activated" field.
+func (m *TPMMutation) SetIsActivated(b bool) {
+	m.is_activated = &b
+}
+
+// IsActivated returns the value of the "is_activated" field in the mutation.
+func (m *TPMMutation) IsActivated() (r bool, exists bool) {
+	v := m.is_activated
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsActivated returns the old "is_activated" field's value of the TPM entity.
+// If the TPM object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TPMMutation) OldIsActivated(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsActivated is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsActivated requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsActivated: %w", err)
+	}
+	return oldValue.IsActivated, nil
+}
+
+// ResetIsActivated resets all changes to the "is_activated" field.
+func (m *TPMMutation) ResetIsActivated() {
+	m.is_activated = nil
+}
+
+// SetIsEnabled sets the "is_enabled" field.
+func (m *TPMMutation) SetIsEnabled(b bool) {
+	m.is_enabled = &b
+}
+
+// IsEnabled returns the value of the "is_enabled" field in the mutation.
+func (m *TPMMutation) IsEnabled() (r bool, exists bool) {
+	v := m.is_enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsEnabled returns the old "is_enabled" field's value of the TPM entity.
+// If the TPM object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TPMMutation) OldIsEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsEnabled: %w", err)
+	}
+	return oldValue.IsEnabled, nil
+}
+
+// ResetIsEnabled resets all changes to the "is_enabled" field.
+func (m *TPMMutation) ResetIsEnabled() {
+	m.is_enabled = nil
+}
+
+// SetIsOwned sets the "is_owned" field.
+func (m *TPMMutation) SetIsOwned(b bool) {
+	m.is_owned = &b
+}
+
+// IsOwned returns the value of the "is_owned" field in the mutation.
+func (m *TPMMutation) IsOwned() (r bool, exists bool) {
+	v := m.is_owned
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsOwned returns the old "is_owned" field's value of the TPM entity.
+// If the TPM object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TPMMutation) OldIsOwned(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsOwned is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsOwned requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsOwned: %w", err)
+	}
+	return oldValue.IsOwned, nil
+}
+
+// ResetIsOwned resets all changes to the "is_owned" field.
+func (m *TPMMutation) ResetIsOwned() {
+	m.is_owned = nil
+}
+
+// SetVersion sets the "version" field.
+func (m *TPMMutation) SetVersion(s string) {
+	m.version = &s
+}
+
+// Version returns the value of the "version" field in the mutation.
+func (m *TPMMutation) Version() (r string, exists bool) {
+	v := m.version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldVersion returns the old "version" field's value of the TPM entity.
+// If the TPM object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TPMMutation) OldVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVersion: %w", err)
+	}
+	return oldValue.Version, nil
+}
+
+// ResetVersion resets all changes to the "version" field.
+func (m *TPMMutation) ResetVersion() {
+	m.version = nil
+}
+
+// SetOwnerID sets the "owner" edge to the Agent entity by id.
+func (m *TPMMutation) SetOwnerID(id string) {
+	m.owner = &id
+}
+
+// ClearOwner clears the "owner" edge to the Agent entity.
+func (m *TPMMutation) ClearOwner() {
+	m.clearedowner = true
+}
+
+// OwnerCleared reports if the "owner" edge to the Agent entity was cleared.
+func (m *TPMMutation) OwnerCleared() bool {
+	return m.clearedowner
+}
+
+// OwnerID returns the "owner" edge ID in the mutation.
+func (m *TPMMutation) OwnerID() (id string, exists bool) {
+	if m.owner != nil {
+		return *m.owner, true
+	}
+	return
+}
+
+// OwnerIDs returns the "owner" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// OwnerID instead. It exists only for internal usage by the builders.
+func (m *TPMMutation) OwnerIDs() (ids []string) {
+	if id := m.owner; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetOwner resets all changes to the "owner" edge.
+func (m *TPMMutation) ResetOwner() {
+	m.owner = nil
+	m.clearedowner = false
+}
+
+// Where appends a list predicates to the TPMMutation builder.
+func (m *TPMMutation) Where(ps ...predicate.TPM) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the TPMMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *TPMMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.TPM, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *TPMMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *TPMMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (TPM).
+func (m *TPMMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *TPMMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.is_present != nil {
+		fields = append(fields, tpm.FieldIsPresent)
+	}
+	if m.is_activated != nil {
+		fields = append(fields, tpm.FieldIsActivated)
+	}
+	if m.is_enabled != nil {
+		fields = append(fields, tpm.FieldIsEnabled)
+	}
+	if m.is_owned != nil {
+		fields = append(fields, tpm.FieldIsOwned)
+	}
+	if m.version != nil {
+		fields = append(fields, tpm.FieldVersion)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *TPMMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case tpm.FieldIsPresent:
+		return m.IsPresent()
+	case tpm.FieldIsActivated:
+		return m.IsActivated()
+	case tpm.FieldIsEnabled:
+		return m.IsEnabled()
+	case tpm.FieldIsOwned:
+		return m.IsOwned()
+	case tpm.FieldVersion:
+		return m.Version()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *TPMMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case tpm.FieldIsPresent:
+		return m.OldIsPresent(ctx)
+	case tpm.FieldIsActivated:
+		return m.OldIsActivated(ctx)
+	case tpm.FieldIsEnabled:
+		return m.OldIsEnabled(ctx)
+	case tpm.FieldIsOwned:
+		return m.OldIsOwned(ctx)
+	case tpm.FieldVersion:
+		return m.OldVersion(ctx)
+	}
+	return nil, fmt.Errorf("unknown TPM field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *TPMMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case tpm.FieldIsPresent:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsPresent(v)
+		return nil
+	case tpm.FieldIsActivated:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsActivated(v)
+		return nil
+	case tpm.FieldIsEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsEnabled(v)
+		return nil
+	case tpm.FieldIsOwned:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsOwned(v)
+		return nil
+	case tpm.FieldVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVersion(v)
+		return nil
+	}
+	return fmt.Errorf("unknown TPM field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *TPMMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *TPMMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *TPMMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown TPM numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *TPMMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *TPMMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *TPMMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown TPM nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *TPMMutation) ResetField(name string) error {
+	switch name {
+	case tpm.FieldIsPresent:
+		m.ResetIsPresent()
+		return nil
+	case tpm.FieldIsActivated:
+		m.ResetIsActivated()
+		return nil
+	case tpm.FieldIsEnabled:
+		m.ResetIsEnabled()
+		return nil
+	case tpm.FieldIsOwned:
+		m.ResetIsOwned()
+		return nil
+	case tpm.FieldVersion:
+		m.ResetVersion()
+		return nil
+	}
+	return fmt.Errorf("unknown TPM field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *TPMMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.owner != nil {
+		edges = append(edges, tpm.EdgeOwner)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *TPMMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case tpm.EdgeOwner:
+		if id := m.owner; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *TPMMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *TPMMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *TPMMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedowner {
+		edges = append(edges, tpm.EdgeOwner)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *TPMMutation) EdgeCleared(name string) bool {
+	switch name {
+	case tpm.EdgeOwner:
+		return m.clearedowner
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *TPMMutation) ClearEdge(name string) error {
+	switch name {
+	case tpm.EdgeOwner:
+		m.ClearOwner()
+		return nil
+	}
+	return fmt.Errorf("unknown TPM unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *TPMMutation) ResetEdge(name string) error {
+	switch name {
+	case tpm.EdgeOwner:
+		m.ResetOwner()
+		return nil
+	}
+	return fmt.Errorf("unknown TPM edge %s", name)
 }
 
 // TagMutation represents an operation that mutates the Tag nodes in the graph.

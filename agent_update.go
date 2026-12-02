@@ -16,6 +16,8 @@ import (
 	"github.com/open-uem/ent/app"
 	"github.com/open-uem/ent/computer"
 	"github.com/open-uem/ent/deployment"
+	"github.com/open-uem/ent/firewall"
+	"github.com/open-uem/ent/graphicscard"
 	"github.com/open-uem/ent/logicaldisk"
 	"github.com/open-uem/ent/memoryslot"
 	"github.com/open-uem/ent/metadata"
@@ -32,6 +34,7 @@ import (
 	"github.com/open-uem/ent/site"
 	"github.com/open-uem/ent/systemupdate"
 	"github.com/open-uem/ent/tag"
+	"github.com/open-uem/ent/tpm"
 	"github.com/open-uem/ent/update"
 	"github.com/open-uem/ent/wingetconfigexclusion"
 )
@@ -696,6 +699,44 @@ func (au *AgentUpdate) SetAntivirus(a *Antivirus) *AgentUpdate {
 	return au.SetAntivirusID(a.ID)
 }
 
+// SetFirewallID sets the "firewall" edge to the Firewall entity by ID.
+func (au *AgentUpdate) SetFirewallID(id int) *AgentUpdate {
+	au.mutation.SetFirewallID(id)
+	return au
+}
+
+// SetNillableFirewallID sets the "firewall" edge to the Firewall entity by ID if the given value is not nil.
+func (au *AgentUpdate) SetNillableFirewallID(id *int) *AgentUpdate {
+	if id != nil {
+		au = au.SetFirewallID(*id)
+	}
+	return au
+}
+
+// SetFirewall sets the "firewall" edge to the Firewall entity.
+func (au *AgentUpdate) SetFirewall(f *Firewall) *AgentUpdate {
+	return au.SetFirewallID(f.ID)
+}
+
+// SetTpmID sets the "tpm" edge to the TPM entity by ID.
+func (au *AgentUpdate) SetTpmID(id int) *AgentUpdate {
+	au.mutation.SetTpmID(id)
+	return au
+}
+
+// SetNillableTpmID sets the "tpm" edge to the TPM entity by ID if the given value is not nil.
+func (au *AgentUpdate) SetNillableTpmID(id *int) *AgentUpdate {
+	if id != nil {
+		au = au.SetTpmID(*id)
+	}
+	return au
+}
+
+// SetTpm sets the "tpm" edge to the TPM entity.
+func (au *AgentUpdate) SetTpm(t *TPM) *AgentUpdate {
+	return au.SetTpmID(t.ID)
+}
+
 // AddLogicaldiskIDs adds the "logicaldisks" edge to the LogicalDisk entity by IDs.
 func (au *AgentUpdate) AddLogicaldiskIDs(ids ...int) *AgentUpdate {
 	au.mutation.AddLogicaldiskIDs(ids...)
@@ -739,6 +780,21 @@ func (au *AgentUpdate) AddMonitors(m ...*Monitor) *AgentUpdate {
 		ids[i] = m[i].ID
 	}
 	return au.AddMonitorIDs(ids...)
+}
+
+// AddGraphicscardIDs adds the "graphicscards" edge to the GraphicsCard entity by IDs.
+func (au *AgentUpdate) AddGraphicscardIDs(ids ...int) *AgentUpdate {
+	au.mutation.AddGraphicscardIDs(ids...)
+	return au
+}
+
+// AddGraphicscards adds the "graphicscards" edges to the GraphicsCard entity.
+func (au *AgentUpdate) AddGraphicscards(g ...*GraphicsCard) *AgentUpdate {
+	ids := make([]int, len(g))
+	for i := range g {
+		ids[i] = g[i].ID
+	}
+	return au.AddGraphicscardIDs(ids...)
 }
 
 // AddShareIDs adds the "shares" edge to the Share entity by IDs.
@@ -988,6 +1044,18 @@ func (au *AgentUpdate) ClearAntivirus() *AgentUpdate {
 	return au
 }
 
+// ClearFirewall clears the "firewall" edge to the Firewall entity.
+func (au *AgentUpdate) ClearFirewall() *AgentUpdate {
+	au.mutation.ClearFirewall()
+	return au
+}
+
+// ClearTpm clears the "tpm" edge to the TPM entity.
+func (au *AgentUpdate) ClearTpm() *AgentUpdate {
+	au.mutation.ClearTpm()
+	return au
+}
+
 // ClearLogicaldisks clears all "logicaldisks" edges to the LogicalDisk entity.
 func (au *AgentUpdate) ClearLogicaldisks() *AgentUpdate {
 	au.mutation.ClearLogicaldisks()
@@ -1049,6 +1117,27 @@ func (au *AgentUpdate) RemoveMonitors(m ...*Monitor) *AgentUpdate {
 		ids[i] = m[i].ID
 	}
 	return au.RemoveMonitorIDs(ids...)
+}
+
+// ClearGraphicscards clears all "graphicscards" edges to the GraphicsCard entity.
+func (au *AgentUpdate) ClearGraphicscards() *AgentUpdate {
+	au.mutation.ClearGraphicscards()
+	return au
+}
+
+// RemoveGraphicscardIDs removes the "graphicscards" edge to GraphicsCard entities by IDs.
+func (au *AgentUpdate) RemoveGraphicscardIDs(ids ...int) *AgentUpdate {
+	au.mutation.RemoveGraphicscardIDs(ids...)
+	return au
+}
+
+// RemoveGraphicscards removes "graphicscards" edges to GraphicsCard entities.
+func (au *AgentUpdate) RemoveGraphicscards(g ...*GraphicsCard) *AgentUpdate {
+	ids := make([]int, len(g))
+	for i := range g {
+		ids[i] = g[i].ID
+	}
+	return au.RemoveGraphicscardIDs(ids...)
 }
 
 // ClearShares clears all "shares" edges to the Share entity.
@@ -1666,6 +1755,64 @@ func (au *AgentUpdate) sqlSave(ctx context.Context) (n int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if au.mutation.FirewallCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   agent.FirewallTable,
+			Columns: []string{agent.FirewallColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(firewall.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := au.mutation.FirewallIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   agent.FirewallTable,
+			Columns: []string{agent.FirewallColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(firewall.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if au.mutation.TpmCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   agent.TpmTable,
+			Columns: []string{agent.TpmColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(tpm.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := au.mutation.TpmIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   agent.TpmTable,
+			Columns: []string{agent.TpmColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(tpm.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if au.mutation.LogicaldisksCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -1794,6 +1941,51 @@ func (au *AgentUpdate) sqlSave(ctx context.Context) (n int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(monitor.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if au.mutation.GraphicscardsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.GraphicscardsTable,
+			Columns: []string{agent.GraphicscardsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(graphicscard.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := au.mutation.RemovedGraphicscardsIDs(); len(nodes) > 0 && !au.mutation.GraphicscardsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.GraphicscardsTable,
+			Columns: []string{agent.GraphicscardsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(graphicscard.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := au.mutation.GraphicscardsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.GraphicscardsTable,
+			Columns: []string{agent.GraphicscardsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(graphicscard.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -3067,6 +3259,44 @@ func (auo *AgentUpdateOne) SetAntivirus(a *Antivirus) *AgentUpdateOne {
 	return auo.SetAntivirusID(a.ID)
 }
 
+// SetFirewallID sets the "firewall" edge to the Firewall entity by ID.
+func (auo *AgentUpdateOne) SetFirewallID(id int) *AgentUpdateOne {
+	auo.mutation.SetFirewallID(id)
+	return auo
+}
+
+// SetNillableFirewallID sets the "firewall" edge to the Firewall entity by ID if the given value is not nil.
+func (auo *AgentUpdateOne) SetNillableFirewallID(id *int) *AgentUpdateOne {
+	if id != nil {
+		auo = auo.SetFirewallID(*id)
+	}
+	return auo
+}
+
+// SetFirewall sets the "firewall" edge to the Firewall entity.
+func (auo *AgentUpdateOne) SetFirewall(f *Firewall) *AgentUpdateOne {
+	return auo.SetFirewallID(f.ID)
+}
+
+// SetTpmID sets the "tpm" edge to the TPM entity by ID.
+func (auo *AgentUpdateOne) SetTpmID(id int) *AgentUpdateOne {
+	auo.mutation.SetTpmID(id)
+	return auo
+}
+
+// SetNillableTpmID sets the "tpm" edge to the TPM entity by ID if the given value is not nil.
+func (auo *AgentUpdateOne) SetNillableTpmID(id *int) *AgentUpdateOne {
+	if id != nil {
+		auo = auo.SetTpmID(*id)
+	}
+	return auo
+}
+
+// SetTpm sets the "tpm" edge to the TPM entity.
+func (auo *AgentUpdateOne) SetTpm(t *TPM) *AgentUpdateOne {
+	return auo.SetTpmID(t.ID)
+}
+
 // AddLogicaldiskIDs adds the "logicaldisks" edge to the LogicalDisk entity by IDs.
 func (auo *AgentUpdateOne) AddLogicaldiskIDs(ids ...int) *AgentUpdateOne {
 	auo.mutation.AddLogicaldiskIDs(ids...)
@@ -3110,6 +3340,21 @@ func (auo *AgentUpdateOne) AddMonitors(m ...*Monitor) *AgentUpdateOne {
 		ids[i] = m[i].ID
 	}
 	return auo.AddMonitorIDs(ids...)
+}
+
+// AddGraphicscardIDs adds the "graphicscards" edge to the GraphicsCard entity by IDs.
+func (auo *AgentUpdateOne) AddGraphicscardIDs(ids ...int) *AgentUpdateOne {
+	auo.mutation.AddGraphicscardIDs(ids...)
+	return auo
+}
+
+// AddGraphicscards adds the "graphicscards" edges to the GraphicsCard entity.
+func (auo *AgentUpdateOne) AddGraphicscards(g ...*GraphicsCard) *AgentUpdateOne {
+	ids := make([]int, len(g))
+	for i := range g {
+		ids[i] = g[i].ID
+	}
+	return auo.AddGraphicscardIDs(ids...)
 }
 
 // AddShareIDs adds the "shares" edge to the Share entity by IDs.
@@ -3359,6 +3604,18 @@ func (auo *AgentUpdateOne) ClearAntivirus() *AgentUpdateOne {
 	return auo
 }
 
+// ClearFirewall clears the "firewall" edge to the Firewall entity.
+func (auo *AgentUpdateOne) ClearFirewall() *AgentUpdateOne {
+	auo.mutation.ClearFirewall()
+	return auo
+}
+
+// ClearTpm clears the "tpm" edge to the TPM entity.
+func (auo *AgentUpdateOne) ClearTpm() *AgentUpdateOne {
+	auo.mutation.ClearTpm()
+	return auo
+}
+
 // ClearLogicaldisks clears all "logicaldisks" edges to the LogicalDisk entity.
 func (auo *AgentUpdateOne) ClearLogicaldisks() *AgentUpdateOne {
 	auo.mutation.ClearLogicaldisks()
@@ -3420,6 +3677,27 @@ func (auo *AgentUpdateOne) RemoveMonitors(m ...*Monitor) *AgentUpdateOne {
 		ids[i] = m[i].ID
 	}
 	return auo.RemoveMonitorIDs(ids...)
+}
+
+// ClearGraphicscards clears all "graphicscards" edges to the GraphicsCard entity.
+func (auo *AgentUpdateOne) ClearGraphicscards() *AgentUpdateOne {
+	auo.mutation.ClearGraphicscards()
+	return auo
+}
+
+// RemoveGraphicscardIDs removes the "graphicscards" edge to GraphicsCard entities by IDs.
+func (auo *AgentUpdateOne) RemoveGraphicscardIDs(ids ...int) *AgentUpdateOne {
+	auo.mutation.RemoveGraphicscardIDs(ids...)
+	return auo
+}
+
+// RemoveGraphicscards removes "graphicscards" edges to GraphicsCard entities.
+func (auo *AgentUpdateOne) RemoveGraphicscards(g ...*GraphicsCard) *AgentUpdateOne {
+	ids := make([]int, len(g))
+	for i := range g {
+		ids[i] = g[i].ID
+	}
+	return auo.RemoveGraphicscardIDs(ids...)
 }
 
 // ClearShares clears all "shares" edges to the Share entity.
@@ -4067,6 +4345,64 @@ func (auo *AgentUpdateOne) sqlSave(ctx context.Context) (_node *Agent, err error
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if auo.mutation.FirewallCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   agent.FirewallTable,
+			Columns: []string{agent.FirewallColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(firewall.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := auo.mutation.FirewallIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   agent.FirewallTable,
+			Columns: []string{agent.FirewallColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(firewall.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if auo.mutation.TpmCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   agent.TpmTable,
+			Columns: []string{agent.TpmColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(tpm.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := auo.mutation.TpmIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   agent.TpmTable,
+			Columns: []string{agent.TpmColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(tpm.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if auo.mutation.LogicaldisksCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -4195,6 +4531,51 @@ func (auo *AgentUpdateOne) sqlSave(ctx context.Context) (_node *Agent, err error
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(monitor.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if auo.mutation.GraphicscardsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.GraphicscardsTable,
+			Columns: []string{agent.GraphicscardsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(graphicscard.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := auo.mutation.RemovedGraphicscardsIDs(); len(nodes) > 0 && !auo.mutation.GraphicscardsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.GraphicscardsTable,
+			Columns: []string{agent.GraphicscardsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(graphicscard.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := auo.mutation.GraphicscardsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.GraphicscardsTable,
+			Columns: []string{agent.GraphicscardsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(graphicscard.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

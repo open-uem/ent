@@ -164,6 +164,26 @@ func (ldu *LogicalDiskUpdate) ClearBitlockerStatus() *LogicalDiskUpdate {
 	return ldu
 }
 
+// SetIsRemovable sets the "is_removable" field.
+func (ldu *LogicalDiskUpdate) SetIsRemovable(b bool) *LogicalDiskUpdate {
+	ldu.mutation.SetIsRemovable(b)
+	return ldu
+}
+
+// SetNillableIsRemovable sets the "is_removable" field if the given value is not nil.
+func (ldu *LogicalDiskUpdate) SetNillableIsRemovable(b *bool) *LogicalDiskUpdate {
+	if b != nil {
+		ldu.SetIsRemovable(*b)
+	}
+	return ldu
+}
+
+// ClearIsRemovable clears the value of the "is_removable" field.
+func (ldu *LogicalDiskUpdate) ClearIsRemovable() *LogicalDiskUpdate {
+	ldu.mutation.ClearIsRemovable()
+	return ldu
+}
+
 // SetOwnerID sets the "owner" edge to the Agent entity by ID.
 func (ldu *LogicalDiskUpdate) SetOwnerID(id string) *LogicalDiskUpdate {
 	ldu.mutation.SetOwnerID(id)
@@ -277,6 +297,12 @@ func (ldu *LogicalDiskUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	}
 	if ldu.mutation.BitlockerStatusCleared() {
 		_spec.ClearField(logicaldisk.FieldBitlockerStatus, field.TypeString)
+	}
+	if value, ok := ldu.mutation.IsRemovable(); ok {
+		_spec.SetField(logicaldisk.FieldIsRemovable, field.TypeBool, value)
+	}
+	if ldu.mutation.IsRemovableCleared() {
+		_spec.ClearField(logicaldisk.FieldIsRemovable, field.TypeBool)
 	}
 	if ldu.mutation.OwnerCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -464,6 +490,26 @@ func (lduo *LogicalDiskUpdateOne) ClearBitlockerStatus() *LogicalDiskUpdateOne {
 	return lduo
 }
 
+// SetIsRemovable sets the "is_removable" field.
+func (lduo *LogicalDiskUpdateOne) SetIsRemovable(b bool) *LogicalDiskUpdateOne {
+	lduo.mutation.SetIsRemovable(b)
+	return lduo
+}
+
+// SetNillableIsRemovable sets the "is_removable" field if the given value is not nil.
+func (lduo *LogicalDiskUpdateOne) SetNillableIsRemovable(b *bool) *LogicalDiskUpdateOne {
+	if b != nil {
+		lduo.SetIsRemovable(*b)
+	}
+	return lduo
+}
+
+// ClearIsRemovable clears the value of the "is_removable" field.
+func (lduo *LogicalDiskUpdateOne) ClearIsRemovable() *LogicalDiskUpdateOne {
+	lduo.mutation.ClearIsRemovable()
+	return lduo
+}
+
 // SetOwnerID sets the "owner" edge to the Agent entity by ID.
 func (lduo *LogicalDiskUpdateOne) SetOwnerID(id string) *LogicalDiskUpdateOne {
 	lduo.mutation.SetOwnerID(id)
@@ -607,6 +653,12 @@ func (lduo *LogicalDiskUpdateOne) sqlSave(ctx context.Context) (_node *LogicalDi
 	}
 	if lduo.mutation.BitlockerStatusCleared() {
 		_spec.ClearField(logicaldisk.FieldBitlockerStatus, field.TypeString)
+	}
+	if value, ok := lduo.mutation.IsRemovable(); ok {
+		_spec.SetField(logicaldisk.FieldIsRemovable, field.TypeBool, value)
+	}
+	if lduo.mutation.IsRemovableCleared() {
+		_spec.ClearField(logicaldisk.FieldIsRemovable, field.TypeBool)
 	}
 	if lduo.mutation.OwnerCleared() {
 		edge := &sqlgraph.EdgeSpec{

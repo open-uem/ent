@@ -93,6 +93,30 @@ func (f DeploymentFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.DeploymentMutation", m)
 }
 
+// The FirewallFunc type is an adapter to allow the use of ordinary
+// function as Firewall mutator.
+type FirewallFunc func(context.Context, *ent.FirewallMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f FirewallFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.FirewallMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.FirewallMutation", m)
+}
+
+// The GraphicsCardFunc type is an adapter to allow the use of ordinary
+// function as GraphicsCard mutator.
+type GraphicsCardFunc func(context.Context, *ent.GraphicsCardMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f GraphicsCardFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.GraphicsCardMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.GraphicsCardMutation", m)
+}
+
 // The LogicalDiskFunc type is an adapter to allow the use of ordinary
 // function as LogicalDisk mutator.
 type LogicalDiskFunc func(context.Context, *ent.LogicalDiskMutation) (ent.Value, error)
@@ -379,6 +403,18 @@ func (f SystemUpdateFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SystemUpdateMutation", m)
+}
+
+// The TPMFunc type is an adapter to allow the use of ordinary
+// function as TPM mutator.
+type TPMFunc func(context.Context, *ent.TPMMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f TPMFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.TPMMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TPMMutation", m)
 }
 
 // The TagFunc type is an adapter to allow the use of ordinary

@@ -200,6 +200,50 @@ var (
 			},
 		},
 	}
+	// FirewallsColumns holds the columns for the "firewalls" table.
+	FirewallsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "name", Type: field.TypeString},
+		{Name: "is_active", Type: field.TypeBool},
+		{Name: "agent_firewall", Type: field.TypeString, Unique: true},
+	}
+	// FirewallsTable holds the schema information for the "firewalls" table.
+	FirewallsTable = &schema.Table{
+		Name:       "firewalls",
+		Columns:    FirewallsColumns,
+		PrimaryKey: []*schema.Column{FirewallsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "firewalls_agents_firewall",
+				Columns:    []*schema.Column{FirewallsColumns[3]},
+				RefColumns: []*schema.Column{AgentsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
+	// GraphicsCardsColumns holds the columns for the "graphics_cards" table.
+	GraphicsCardsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "model", Type: field.TypeString, Nullable: true},
+		{Name: "vendor", Type: field.TypeString, Nullable: true},
+		{Name: "memory", Type: field.TypeString, Nullable: true},
+		{Name: "driver_version", Type: field.TypeString, Nullable: true},
+		{Name: "agent_graphicscards", Type: field.TypeString},
+	}
+	// GraphicsCardsTable holds the schema information for the "graphics_cards" table.
+	GraphicsCardsTable = &schema.Table{
+		Name:       "graphics_cards",
+		Columns:    GraphicsCardsColumns,
+		PrimaryKey: []*schema.Column{GraphicsCardsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "graphics_cards_agents_graphicscards",
+				Columns:    []*schema.Column{GraphicsCardsColumns[5]},
+				RefColumns: []*schema.Column{AgentsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
 	// LogicalDisksColumns holds the columns for the "logical_disks" table.
 	LogicalDisksColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -210,6 +254,7 @@ var (
 		{Name: "remaining_space_in_units", Type: field.TypeString, Nullable: true},
 		{Name: "volume_name", Type: field.TypeString, Nullable: true},
 		{Name: "bitlocker_status", Type: field.TypeString, Nullable: true},
+		{Name: "is_removable", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "agent_logicaldisks", Type: field.TypeString},
 	}
 	// LogicalDisksTable holds the schema information for the "logical_disks" table.
@@ -220,7 +265,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "logical_disks_agents_logicaldisks",
-				Columns:    []*schema.Column{LogicalDisksColumns[8]},
+				Columns:    []*schema.Column{LogicalDisksColumns[9]},
 				RefColumns: []*schema.Column{AgentsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -817,6 +862,30 @@ var (
 			},
 		},
 	}
+	// TpMsColumns holds the columns for the "tp_ms" table.
+	TpMsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "is_present", Type: field.TypeBool},
+		{Name: "is_activated", Type: field.TypeBool},
+		{Name: "is_enabled", Type: field.TypeBool},
+		{Name: "is_owned", Type: field.TypeBool},
+		{Name: "version", Type: field.TypeString},
+		{Name: "agent_tpm", Type: field.TypeString, Unique: true},
+	}
+	// TpMsTable holds the schema information for the "tp_ms" table.
+	TpMsTable = &schema.Table{
+		Name:       "tp_ms",
+		Columns:    TpMsColumns,
+		PrimaryKey: []*schema.Column{TpMsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "tp_ms_agents_tpm",
+				Columns:    []*schema.Column{TpMsColumns[6]},
+				RefColumns: []*schema.Column{AgentsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
 	// TagsColumns holds the columns for the "tags" table.
 	TagsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -1257,6 +1326,8 @@ var (
 		CertificatesTable,
 		ComputersTable,
 		DeploymentsTable,
+		FirewallsTable,
+		GraphicsCardsTable,
 		LogicalDisksTable,
 		MemorySlotsTable,
 		MetadataTable,
@@ -1281,6 +1352,7 @@ var (
 		SitesTable,
 		SoftwarePackagesTable,
 		SystemUpdatesTable,
+		TpMsTable,
 		TagsTable,
 		TasksTable,
 		TaskReportsTable,
@@ -1303,6 +1375,8 @@ func init() {
 	AppsTable.ForeignKeys[0].RefTable = AgentsTable
 	ComputersTable.ForeignKeys[0].RefTable = AgentsTable
 	DeploymentsTable.ForeignKeys[0].RefTable = AgentsTable
+	FirewallsTable.ForeignKeys[0].RefTable = AgentsTable
+	GraphicsCardsTable.ForeignKeys[0].RefTable = AgentsTable
 	LogicalDisksTable.ForeignKeys[0].RefTable = AgentsTable
 	MemorySlotsTable.ForeignKeys[0].RefTable = AgentsTable
 	MetadataTable.ForeignKeys[0].RefTable = AgentsTable
@@ -1323,6 +1397,7 @@ func init() {
 	SharesTable.ForeignKeys[0].RefTable = AgentsTable
 	SitesTable.ForeignKeys[0].RefTable = TenantsTable
 	SystemUpdatesTable.ForeignKeys[0].RefTable = AgentsTable
+	TpMsTable.ForeignKeys[0].RefTable = AgentsTable
 	TagsTable.ForeignKeys[0].RefTable = TagsTable
 	TagsTable.ForeignKeys[1].RefTable = TasksTable
 	TagsTable.ForeignKeys[2].RefTable = TenantsTable

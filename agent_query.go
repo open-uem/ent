@@ -17,6 +17,8 @@ import (
 	"github.com/open-uem/ent/app"
 	"github.com/open-uem/ent/computer"
 	"github.com/open-uem/ent/deployment"
+	"github.com/open-uem/ent/firewall"
+	"github.com/open-uem/ent/graphicscard"
 	"github.com/open-uem/ent/logicaldisk"
 	"github.com/open-uem/ent/memoryslot"
 	"github.com/open-uem/ent/metadata"
@@ -33,6 +35,7 @@ import (
 	"github.com/open-uem/ent/site"
 	"github.com/open-uem/ent/systemupdate"
 	"github.com/open-uem/ent/tag"
+	"github.com/open-uem/ent/tpm"
 	"github.com/open-uem/ent/update"
 	"github.com/open-uem/ent/wingetconfigexclusion"
 )
@@ -48,9 +51,12 @@ type AgentQuery struct {
 	withOperatingsystem     *OperatingSystemQuery
 	withSystemupdate        *SystemUpdateQuery
 	withAntivirus           *AntivirusQuery
+	withFirewall            *FirewallQuery
+	withTpm                 *TPMQuery
 	withLogicaldisks        *LogicalDiskQuery
 	withApps                *AppQuery
 	withMonitors            *MonitorQuery
+	withGraphicscards       *GraphicsCardQuery
 	withShares              *ShareQuery
 	withPrinters            *PrinterQuery
 	withNetworkadapters     *NetworkAdapterQuery
@@ -191,6 +197,50 @@ func (aq *AgentQuery) QueryAntivirus() *AntivirusQuery {
 	return query
 }
 
+// QueryFirewall chains the current query on the "firewall" edge.
+func (aq *AgentQuery) QueryFirewall() *FirewallQuery {
+	query := (&FirewallClient{config: aq.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := aq.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := aq.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(agent.Table, agent.FieldID, selector),
+			sqlgraph.To(firewall.Table, firewall.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, agent.FirewallTable, agent.FirewallColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(aq.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryTpm chains the current query on the "tpm" edge.
+func (aq *AgentQuery) QueryTpm() *TPMQuery {
+	query := (&TPMClient{config: aq.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := aq.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := aq.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(agent.Table, agent.FieldID, selector),
+			sqlgraph.To(tpm.Table, tpm.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, agent.TpmTable, agent.TpmColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(aq.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryLogicaldisks chains the current query on the "logicaldisks" edge.
 func (aq *AgentQuery) QueryLogicaldisks() *LogicalDiskQuery {
 	query := (&LogicalDiskClient{config: aq.config}).Query()
@@ -250,6 +300,28 @@ func (aq *AgentQuery) QueryMonitors() *MonitorQuery {
 			sqlgraph.From(agent.Table, agent.FieldID, selector),
 			sqlgraph.To(monitor.Table, monitor.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, agent.MonitorsTable, agent.MonitorsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(aq.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryGraphicscards chains the current query on the "graphicscards" edge.
+func (aq *AgentQuery) QueryGraphicscards() *GraphicsCardQuery {
+	query := (&GraphicsCardClient{config: aq.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := aq.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := aq.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(agent.Table, agent.FieldID, selector),
+			sqlgraph.To(graphicscard.Table, graphicscard.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, agent.GraphicscardsTable, agent.GraphicscardsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(aq.driver.Dialect(), step)
 		return fromU, nil
@@ -761,9 +833,12 @@ func (aq *AgentQuery) Clone() *AgentQuery {
 		withOperatingsystem:     aq.withOperatingsystem.Clone(),
 		withSystemupdate:        aq.withSystemupdate.Clone(),
 		withAntivirus:           aq.withAntivirus.Clone(),
+		withFirewall:            aq.withFirewall.Clone(),
+		withTpm:                 aq.withTpm.Clone(),
 		withLogicaldisks:        aq.withLogicaldisks.Clone(),
 		withApps:                aq.withApps.Clone(),
 		withMonitors:            aq.withMonitors.Clone(),
+		withGraphicscards:       aq.withGraphicscards.Clone(),
 		withShares:              aq.withShares.Clone(),
 		withPrinters:            aq.withPrinters.Clone(),
 		withNetworkadapters:     aq.withNetworkadapters.Clone(),
@@ -829,6 +904,28 @@ func (aq *AgentQuery) WithAntivirus(opts ...func(*AntivirusQuery)) *AgentQuery {
 	return aq
 }
 
+// WithFirewall tells the query-builder to eager-load the nodes that are connected to
+// the "firewall" edge. The optional arguments are used to configure the query builder of the edge.
+func (aq *AgentQuery) WithFirewall(opts ...func(*FirewallQuery)) *AgentQuery {
+	query := (&FirewallClient{config: aq.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	aq.withFirewall = query
+	return aq
+}
+
+// WithTpm tells the query-builder to eager-load the nodes that are connected to
+// the "tpm" edge. The optional arguments are used to configure the query builder of the edge.
+func (aq *AgentQuery) WithTpm(opts ...func(*TPMQuery)) *AgentQuery {
+	query := (&TPMClient{config: aq.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	aq.withTpm = query
+	return aq
+}
+
 // WithLogicaldisks tells the query-builder to eager-load the nodes that are connected to
 // the "logicaldisks" edge. The optional arguments are used to configure the query builder of the edge.
 func (aq *AgentQuery) WithLogicaldisks(opts ...func(*LogicalDiskQuery)) *AgentQuery {
@@ -859,6 +956,17 @@ func (aq *AgentQuery) WithMonitors(opts ...func(*MonitorQuery)) *AgentQuery {
 		opt(query)
 	}
 	aq.withMonitors = query
+	return aq
+}
+
+// WithGraphicscards tells the query-builder to eager-load the nodes that are connected to
+// the "graphicscards" edge. The optional arguments are used to configure the query builder of the edge.
+func (aq *AgentQuery) WithGraphicscards(opts ...func(*GraphicsCardQuery)) *AgentQuery {
+	query := (&GraphicsCardClient{config: aq.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	aq.withGraphicscards = query
 	return aq
 }
 
@@ -1095,14 +1203,17 @@ func (aq *AgentQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Agent,
 		nodes       = []*Agent{}
 		withFKs     = aq.withFKs
 		_spec       = aq.querySpec()
-		loadedTypes = [21]bool{
+		loadedTypes = [24]bool{
 			aq.withComputer != nil,
 			aq.withOperatingsystem != nil,
 			aq.withSystemupdate != nil,
 			aq.withAntivirus != nil,
+			aq.withFirewall != nil,
+			aq.withTpm != nil,
 			aq.withLogicaldisks != nil,
 			aq.withApps != nil,
 			aq.withMonitors != nil,
+			aq.withGraphicscards != nil,
 			aq.withShares != nil,
 			aq.withPrinters != nil,
 			aq.withNetworkadapters != nil,
@@ -1170,6 +1281,18 @@ func (aq *AgentQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Agent,
 			return nil, err
 		}
 	}
+	if query := aq.withFirewall; query != nil {
+		if err := aq.loadFirewall(ctx, query, nodes, nil,
+			func(n *Agent, e *Firewall) { n.Edges.Firewall = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := aq.withTpm; query != nil {
+		if err := aq.loadTpm(ctx, query, nodes, nil,
+			func(n *Agent, e *TPM) { n.Edges.Tpm = e }); err != nil {
+			return nil, err
+		}
+	}
 	if query := aq.withLogicaldisks; query != nil {
 		if err := aq.loadLogicaldisks(ctx, query, nodes,
 			func(n *Agent) { n.Edges.Logicaldisks = []*LogicalDisk{} },
@@ -1188,6 +1311,13 @@ func (aq *AgentQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Agent,
 		if err := aq.loadMonitors(ctx, query, nodes,
 			func(n *Agent) { n.Edges.Monitors = []*Monitor{} },
 			func(n *Agent, e *Monitor) { n.Edges.Monitors = append(n.Edges.Monitors, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := aq.withGraphicscards; query != nil {
+		if err := aq.loadGraphicscards(ctx, query, nodes,
+			func(n *Agent) { n.Edges.Graphicscards = []*GraphicsCard{} },
+			func(n *Agent, e *GraphicsCard) { n.Edges.Graphicscards = append(n.Edges.Graphicscards, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -1404,6 +1534,62 @@ func (aq *AgentQuery) loadAntivirus(ctx context.Context, query *AntivirusQuery, 
 	}
 	return nil
 }
+func (aq *AgentQuery) loadFirewall(ctx context.Context, query *FirewallQuery, nodes []*Agent, init func(*Agent), assign func(*Agent, *Firewall)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*Agent)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+	}
+	query.withFKs = true
+	query.Where(predicate.Firewall(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(agent.FirewallColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.agent_firewall
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "agent_firewall" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "agent_firewall" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (aq *AgentQuery) loadTpm(ctx context.Context, query *TPMQuery, nodes []*Agent, init func(*Agent), assign func(*Agent, *TPM)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*Agent)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+	}
+	query.withFKs = true
+	query.Where(predicate.TPM(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(agent.TpmColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.agent_tpm
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "agent_tpm" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "agent_tpm" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
 func (aq *AgentQuery) loadLogicaldisks(ctx context.Context, query *LogicalDiskQuery, nodes []*Agent, init func(*Agent), assign func(*Agent, *LogicalDisk)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[string]*Agent)
@@ -1492,6 +1678,37 @@ func (aq *AgentQuery) loadMonitors(ctx context.Context, query *MonitorQuery, nod
 		node, ok := nodeids[*fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "agent_monitors" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (aq *AgentQuery) loadGraphicscards(ctx context.Context, query *GraphicsCardQuery, nodes []*Agent, init func(*Agent), assign func(*Agent, *GraphicsCard)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*Agent)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	query.withFKs = true
+	query.Where(predicate.GraphicsCard(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(agent.GraphicscardsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.agent_graphicscards
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "agent_graphicscards" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "agent_graphicscards" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}
