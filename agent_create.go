@@ -17,6 +17,7 @@ import (
 	"github.com/open-uem/ent/app"
 	"github.com/open-uem/ent/computer"
 	"github.com/open-uem/ent/deployment"
+	"github.com/open-uem/ent/loggedonuser"
 	"github.com/open-uem/ent/logicaldisk"
 	"github.com/open-uem/ent/memoryslot"
 	"github.com/open-uem/ent/metadata"
@@ -573,6 +574,21 @@ func (ac *AgentCreate) AddMonitors(m ...*Monitor) *AgentCreate {
 		ids[i] = m[i].ID
 	}
 	return ac.AddMonitorIDs(ids...)
+}
+
+// AddLoggedonuserIDs adds the "loggedonusers" edge to the LoggedOnUser entity by IDs.
+func (ac *AgentCreate) AddLoggedonuserIDs(ids ...int) *AgentCreate {
+	ac.mutation.AddLoggedonuserIDs(ids...)
+	return ac
+}
+
+// AddLoggedonusers adds the "loggedonusers" edges to the LoggedOnUser entity.
+func (ac *AgentCreate) AddLoggedonusers(l ...*LoggedOnUser) *AgentCreate {
+	ids := make([]int, len(l))
+	for i := range l {
+		ids[i] = l[i].ID
+	}
+	return ac.AddLoggedonuserIDs(ids...)
 }
 
 // AddShareIDs adds the "shares" edge to the Share entity by IDs.
@@ -1229,6 +1245,22 @@ func (ac *AgentCreate) createSpec() (*Agent, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(monitor.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := ac.mutation.LoggedonusersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.LoggedonusersTable,
+			Columns: []string{agent.LoggedonusersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(loggedonuser.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

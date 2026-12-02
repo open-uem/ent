@@ -16,6 +16,7 @@ import (
 	"github.com/open-uem/ent/app"
 	"github.com/open-uem/ent/computer"
 	"github.com/open-uem/ent/deployment"
+	"github.com/open-uem/ent/loggedonuser"
 	"github.com/open-uem/ent/logicaldisk"
 	"github.com/open-uem/ent/memoryslot"
 	"github.com/open-uem/ent/metadata"
@@ -741,6 +742,21 @@ func (au *AgentUpdate) AddMonitors(m ...*Monitor) *AgentUpdate {
 	return au.AddMonitorIDs(ids...)
 }
 
+// AddLoggedonuserIDs adds the "loggedonusers" edge to the LoggedOnUser entity by IDs.
+func (au *AgentUpdate) AddLoggedonuserIDs(ids ...int) *AgentUpdate {
+	au.mutation.AddLoggedonuserIDs(ids...)
+	return au
+}
+
+// AddLoggedonusers adds the "loggedonusers" edges to the LoggedOnUser entity.
+func (au *AgentUpdate) AddLoggedonusers(l ...*LoggedOnUser) *AgentUpdate {
+	ids := make([]int, len(l))
+	for i := range l {
+		ids[i] = l[i].ID
+	}
+	return au.AddLoggedonuserIDs(ids...)
+}
+
 // AddShareIDs adds the "shares" edge to the Share entity by IDs.
 func (au *AgentUpdate) AddShareIDs(ids ...int) *AgentUpdate {
 	au.mutation.AddShareIDs(ids...)
@@ -1049,6 +1065,27 @@ func (au *AgentUpdate) RemoveMonitors(m ...*Monitor) *AgentUpdate {
 		ids[i] = m[i].ID
 	}
 	return au.RemoveMonitorIDs(ids...)
+}
+
+// ClearLoggedonusers clears all "loggedonusers" edges to the LoggedOnUser entity.
+func (au *AgentUpdate) ClearLoggedonusers() *AgentUpdate {
+	au.mutation.ClearLoggedonusers()
+	return au
+}
+
+// RemoveLoggedonuserIDs removes the "loggedonusers" edge to LoggedOnUser entities by IDs.
+func (au *AgentUpdate) RemoveLoggedonuserIDs(ids ...int) *AgentUpdate {
+	au.mutation.RemoveLoggedonuserIDs(ids...)
+	return au
+}
+
+// RemoveLoggedonusers removes "loggedonusers" edges to LoggedOnUser entities.
+func (au *AgentUpdate) RemoveLoggedonusers(l ...*LoggedOnUser) *AgentUpdate {
+	ids := make([]int, len(l))
+	for i := range l {
+		ids[i] = l[i].ID
+	}
+	return au.RemoveLoggedonuserIDs(ids...)
 }
 
 // ClearShares clears all "shares" edges to the Share entity.
@@ -1794,6 +1831,51 @@ func (au *AgentUpdate) sqlSave(ctx context.Context) (n int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(monitor.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if au.mutation.LoggedonusersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.LoggedonusersTable,
+			Columns: []string{agent.LoggedonusersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(loggedonuser.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := au.mutation.RemovedLoggedonusersIDs(); len(nodes) > 0 && !au.mutation.LoggedonusersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.LoggedonusersTable,
+			Columns: []string{agent.LoggedonusersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(loggedonuser.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := au.mutation.LoggedonusersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.LoggedonusersTable,
+			Columns: []string{agent.LoggedonusersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(loggedonuser.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -3112,6 +3194,21 @@ func (auo *AgentUpdateOne) AddMonitors(m ...*Monitor) *AgentUpdateOne {
 	return auo.AddMonitorIDs(ids...)
 }
 
+// AddLoggedonuserIDs adds the "loggedonusers" edge to the LoggedOnUser entity by IDs.
+func (auo *AgentUpdateOne) AddLoggedonuserIDs(ids ...int) *AgentUpdateOne {
+	auo.mutation.AddLoggedonuserIDs(ids...)
+	return auo
+}
+
+// AddLoggedonusers adds the "loggedonusers" edges to the LoggedOnUser entity.
+func (auo *AgentUpdateOne) AddLoggedonusers(l ...*LoggedOnUser) *AgentUpdateOne {
+	ids := make([]int, len(l))
+	for i := range l {
+		ids[i] = l[i].ID
+	}
+	return auo.AddLoggedonuserIDs(ids...)
+}
+
 // AddShareIDs adds the "shares" edge to the Share entity by IDs.
 func (auo *AgentUpdateOne) AddShareIDs(ids ...int) *AgentUpdateOne {
 	auo.mutation.AddShareIDs(ids...)
@@ -3420,6 +3517,27 @@ func (auo *AgentUpdateOne) RemoveMonitors(m ...*Monitor) *AgentUpdateOne {
 		ids[i] = m[i].ID
 	}
 	return auo.RemoveMonitorIDs(ids...)
+}
+
+// ClearLoggedonusers clears all "loggedonusers" edges to the LoggedOnUser entity.
+func (auo *AgentUpdateOne) ClearLoggedonusers() *AgentUpdateOne {
+	auo.mutation.ClearLoggedonusers()
+	return auo
+}
+
+// RemoveLoggedonuserIDs removes the "loggedonusers" edge to LoggedOnUser entities by IDs.
+func (auo *AgentUpdateOne) RemoveLoggedonuserIDs(ids ...int) *AgentUpdateOne {
+	auo.mutation.RemoveLoggedonuserIDs(ids...)
+	return auo
+}
+
+// RemoveLoggedonusers removes "loggedonusers" edges to LoggedOnUser entities.
+func (auo *AgentUpdateOne) RemoveLoggedonusers(l ...*LoggedOnUser) *AgentUpdateOne {
+	ids := make([]int, len(l))
+	for i := range l {
+		ids[i] = l[i].ID
+	}
+	return auo.RemoveLoggedonuserIDs(ids...)
 }
 
 // ClearShares clears all "shares" edges to the Share entity.
@@ -4195,6 +4313,51 @@ func (auo *AgentUpdateOne) sqlSave(ctx context.Context) (_node *Agent, err error
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(monitor.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if auo.mutation.LoggedonusersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.LoggedonusersTable,
+			Columns: []string{agent.LoggedonusersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(loggedonuser.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := auo.mutation.RemovedLoggedonusersIDs(); len(nodes) > 0 && !auo.mutation.LoggedonusersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.LoggedonusersTable,
+			Columns: []string{agent.LoggedonusersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(loggedonuser.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := auo.mutation.LoggedonusersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.LoggedonusersTable,
+			Columns: []string{agent.LoggedonusersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(loggedonuser.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

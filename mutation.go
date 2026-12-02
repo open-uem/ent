@@ -19,6 +19,7 @@ import (
 	"github.com/open-uem/ent/certificate"
 	"github.com/open-uem/ent/computer"
 	"github.com/open-uem/ent/deployment"
+	"github.com/open-uem/ent/loggedonuser"
 	"github.com/open-uem/ent/logicaldisk"
 	"github.com/open-uem/ent/memoryslot"
 	"github.com/open-uem/ent/metadata"
@@ -69,6 +70,7 @@ const (
 	TypeCertificate           = "Certificate"
 	TypeComputer              = "Computer"
 	TypeDeployment            = "Deployment"
+	TypeLoggedOnUser          = "LoggedOnUser"
 	TypeLogicalDisk           = "LogicalDisk"
 	TypeMemorySlot            = "MemorySlot"
 	TypeMetadata              = "Metadata"
@@ -156,6 +158,9 @@ type AgentMutation struct {
 	monitors                   map[int]struct{}
 	removedmonitors            map[int]struct{}
 	clearedmonitors            bool
+	loggedonusers              map[int]struct{}
+	removedloggedonusers       map[int]struct{}
+	clearedloggedonusers       bool
 	shares                     map[int]struct{}
 	removedshares              map[int]struct{}
 	clearedshares              bool
@@ -2028,6 +2033,60 @@ func (m *AgentMutation) ResetMonitors() {
 	m.removedmonitors = nil
 }
 
+// AddLoggedonuserIDs adds the "loggedonusers" edge to the LoggedOnUser entity by ids.
+func (m *AgentMutation) AddLoggedonuserIDs(ids ...int) {
+	if m.loggedonusers == nil {
+		m.loggedonusers = make(map[int]struct{})
+	}
+	for i := range ids {
+		m.loggedonusers[ids[i]] = struct{}{}
+	}
+}
+
+// ClearLoggedonusers clears the "loggedonusers" edge to the LoggedOnUser entity.
+func (m *AgentMutation) ClearLoggedonusers() {
+	m.clearedloggedonusers = true
+}
+
+// LoggedonusersCleared reports if the "loggedonusers" edge to the LoggedOnUser entity was cleared.
+func (m *AgentMutation) LoggedonusersCleared() bool {
+	return m.clearedloggedonusers
+}
+
+// RemoveLoggedonuserIDs removes the "loggedonusers" edge to the LoggedOnUser entity by IDs.
+func (m *AgentMutation) RemoveLoggedonuserIDs(ids ...int) {
+	if m.removedloggedonusers == nil {
+		m.removedloggedonusers = make(map[int]struct{})
+	}
+	for i := range ids {
+		delete(m.loggedonusers, ids[i])
+		m.removedloggedonusers[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedLoggedonusers returns the removed IDs of the "loggedonusers" edge to the LoggedOnUser entity.
+func (m *AgentMutation) RemovedLoggedonusersIDs() (ids []int) {
+	for id := range m.removedloggedonusers {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// LoggedonusersIDs returns the "loggedonusers" edge IDs in the mutation.
+func (m *AgentMutation) LoggedonusersIDs() (ids []int) {
+	for id := range m.loggedonusers {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetLoggedonusers resets all changes to the "loggedonusers" edge.
+func (m *AgentMutation) ResetLoggedonusers() {
+	m.loggedonusers = nil
+	m.clearedloggedonusers = false
+	m.removedloggedonusers = nil
+}
+
 // AddShareIDs adds the "shares" edge to the Share entity by ids.
 func (m *AgentMutation) AddShareIDs(ids ...int) {
 	if m.shares == nil {
@@ -3533,7 +3592,7 @@ func (m *AgentMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *AgentMutation) AddedEdges() []string {
-	edges := make([]string, 0, 21)
+	edges := make([]string, 0, 22)
 	if m.computer != nil {
 		edges = append(edges, agent.EdgeComputer)
 	}
@@ -3554,6 +3613,9 @@ func (m *AgentMutation) AddedEdges() []string {
 	}
 	if m.monitors != nil {
 		edges = append(edges, agent.EdgeMonitors)
+	}
+	if m.loggedonusers != nil {
+		edges = append(edges, agent.EdgeLoggedonusers)
 	}
 	if m.shares != nil {
 		edges = append(edges, agent.EdgeShares)
@@ -3635,6 +3697,12 @@ func (m *AgentMutation) AddedIDs(name string) []ent.Value {
 	case agent.EdgeMonitors:
 		ids := make([]ent.Value, 0, len(m.monitors))
 		for id := range m.monitors {
+			ids = append(ids, id)
+		}
+		return ids
+	case agent.EdgeLoggedonusers:
+		ids := make([]ent.Value, 0, len(m.loggedonusers))
+		for id := range m.loggedonusers {
 			ids = append(ids, id)
 		}
 		return ids
@@ -3724,7 +3792,7 @@ func (m *AgentMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *AgentMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 21)
+	edges := make([]string, 0, 22)
 	if m.removedlogicaldisks != nil {
 		edges = append(edges, agent.EdgeLogicaldisks)
 	}
@@ -3733,6 +3801,9 @@ func (m *AgentMutation) RemovedEdges() []string {
 	}
 	if m.removedmonitors != nil {
 		edges = append(edges, agent.EdgeMonitors)
+	}
+	if m.removedloggedonusers != nil {
+		edges = append(edges, agent.EdgeLoggedonusers)
 	}
 	if m.removedshares != nil {
 		edges = append(edges, agent.EdgeShares)
@@ -3792,6 +3863,12 @@ func (m *AgentMutation) RemovedIDs(name string) []ent.Value {
 	case agent.EdgeMonitors:
 		ids := make([]ent.Value, 0, len(m.removedmonitors))
 		for id := range m.removedmonitors {
+			ids = append(ids, id)
+		}
+		return ids
+	case agent.EdgeLoggedonusers:
+		ids := make([]ent.Value, 0, len(m.removedloggedonusers))
+		for id := range m.removedloggedonusers {
 			ids = append(ids, id)
 		}
 		return ids
@@ -3873,7 +3950,7 @@ func (m *AgentMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *AgentMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 21)
+	edges := make([]string, 0, 22)
 	if m.clearedcomputer {
 		edges = append(edges, agent.EdgeComputer)
 	}
@@ -3894,6 +3971,9 @@ func (m *AgentMutation) ClearedEdges() []string {
 	}
 	if m.clearedmonitors {
 		edges = append(edges, agent.EdgeMonitors)
+	}
+	if m.clearedloggedonusers {
+		edges = append(edges, agent.EdgeLoggedonusers)
 	}
 	if m.clearedshares {
 		edges = append(edges, agent.EdgeShares)
@@ -3958,6 +4038,8 @@ func (m *AgentMutation) EdgeCleared(name string) bool {
 		return m.clearedapps
 	case agent.EdgeMonitors:
 		return m.clearedmonitors
+	case agent.EdgeLoggedonusers:
+		return m.clearedloggedonusers
 	case agent.EdgeShares:
 		return m.clearedshares
 	case agent.EdgePrinters:
@@ -4040,6 +4122,9 @@ func (m *AgentMutation) ResetEdge(name string) error {
 		return nil
 	case agent.EdgeMonitors:
 		m.ResetMonitors()
+		return nil
+	case agent.EdgeLoggedonusers:
+		m.ResetLoggedonusers()
 		return nil
 	case agent.EdgeShares:
 		m.ResetShares()
@@ -8845,6 +8930,494 @@ func (m *DeploymentMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown Deployment edge %s", name)
+}
+
+// LoggedOnUserMutation represents an operation that mutates the LoggedOnUser nodes in the graph.
+type LoggedOnUserMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *int
+	name          *string
+	last_logon    *time.Time
+	clearedFields map[string]struct{}
+	owner         *string
+	clearedowner  bool
+	done          bool
+	oldValue      func(context.Context) (*LoggedOnUser, error)
+	predicates    []predicate.LoggedOnUser
+}
+
+var _ ent.Mutation = (*LoggedOnUserMutation)(nil)
+
+// loggedonuserOption allows management of the mutation configuration using functional options.
+type loggedonuserOption func(*LoggedOnUserMutation)
+
+// newLoggedOnUserMutation creates new mutation for the LoggedOnUser entity.
+func newLoggedOnUserMutation(c config, op Op, opts ...loggedonuserOption) *LoggedOnUserMutation {
+	m := &LoggedOnUserMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeLoggedOnUser,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withLoggedOnUserID sets the ID field of the mutation.
+func withLoggedOnUserID(id int) loggedonuserOption {
+	return func(m *LoggedOnUserMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *LoggedOnUser
+		)
+		m.oldValue = func(ctx context.Context) (*LoggedOnUser, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().LoggedOnUser.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withLoggedOnUser sets the old LoggedOnUser of the mutation.
+func withLoggedOnUser(node *LoggedOnUser) loggedonuserOption {
+	return func(m *LoggedOnUserMutation) {
+		m.oldValue = func(context.Context) (*LoggedOnUser, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m LoggedOnUserMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m LoggedOnUserMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *LoggedOnUserMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *LoggedOnUserMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().LoggedOnUser.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetName sets the "name" field.
+func (m *LoggedOnUserMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *LoggedOnUserMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the LoggedOnUser entity.
+// If the LoggedOnUser object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LoggedOnUserMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ClearName clears the value of the "name" field.
+func (m *LoggedOnUserMutation) ClearName() {
+	m.name = nil
+	m.clearedFields[loggedonuser.FieldName] = struct{}{}
+}
+
+// NameCleared returns if the "name" field was cleared in this mutation.
+func (m *LoggedOnUserMutation) NameCleared() bool {
+	_, ok := m.clearedFields[loggedonuser.FieldName]
+	return ok
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *LoggedOnUserMutation) ResetName() {
+	m.name = nil
+	delete(m.clearedFields, loggedonuser.FieldName)
+}
+
+// SetLastLogon sets the "last_logon" field.
+func (m *LoggedOnUserMutation) SetLastLogon(t time.Time) {
+	m.last_logon = &t
+}
+
+// LastLogon returns the value of the "last_logon" field in the mutation.
+func (m *LoggedOnUserMutation) LastLogon() (r time.Time, exists bool) {
+	v := m.last_logon
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastLogon returns the old "last_logon" field's value of the LoggedOnUser entity.
+// If the LoggedOnUser object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LoggedOnUserMutation) OldLastLogon(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastLogon is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastLogon requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastLogon: %w", err)
+	}
+	return oldValue.LastLogon, nil
+}
+
+// ClearLastLogon clears the value of the "last_logon" field.
+func (m *LoggedOnUserMutation) ClearLastLogon() {
+	m.last_logon = nil
+	m.clearedFields[loggedonuser.FieldLastLogon] = struct{}{}
+}
+
+// LastLogonCleared returns if the "last_logon" field was cleared in this mutation.
+func (m *LoggedOnUserMutation) LastLogonCleared() bool {
+	_, ok := m.clearedFields[loggedonuser.FieldLastLogon]
+	return ok
+}
+
+// ResetLastLogon resets all changes to the "last_logon" field.
+func (m *LoggedOnUserMutation) ResetLastLogon() {
+	m.last_logon = nil
+	delete(m.clearedFields, loggedonuser.FieldLastLogon)
+}
+
+// SetOwnerID sets the "owner" edge to the Agent entity by id.
+func (m *LoggedOnUserMutation) SetOwnerID(id string) {
+	m.owner = &id
+}
+
+// ClearOwner clears the "owner" edge to the Agent entity.
+func (m *LoggedOnUserMutation) ClearOwner() {
+	m.clearedowner = true
+}
+
+// OwnerCleared reports if the "owner" edge to the Agent entity was cleared.
+func (m *LoggedOnUserMutation) OwnerCleared() bool {
+	return m.clearedowner
+}
+
+// OwnerID returns the "owner" edge ID in the mutation.
+func (m *LoggedOnUserMutation) OwnerID() (id string, exists bool) {
+	if m.owner != nil {
+		return *m.owner, true
+	}
+	return
+}
+
+// OwnerIDs returns the "owner" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// OwnerID instead. It exists only for internal usage by the builders.
+func (m *LoggedOnUserMutation) OwnerIDs() (ids []string) {
+	if id := m.owner; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetOwner resets all changes to the "owner" edge.
+func (m *LoggedOnUserMutation) ResetOwner() {
+	m.owner = nil
+	m.clearedowner = false
+}
+
+// Where appends a list predicates to the LoggedOnUserMutation builder.
+func (m *LoggedOnUserMutation) Where(ps ...predicate.LoggedOnUser) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the LoggedOnUserMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *LoggedOnUserMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.LoggedOnUser, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *LoggedOnUserMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *LoggedOnUserMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (LoggedOnUser).
+func (m *LoggedOnUserMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *LoggedOnUserMutation) Fields() []string {
+	fields := make([]string, 0, 2)
+	if m.name != nil {
+		fields = append(fields, loggedonuser.FieldName)
+	}
+	if m.last_logon != nil {
+		fields = append(fields, loggedonuser.FieldLastLogon)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *LoggedOnUserMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case loggedonuser.FieldName:
+		return m.Name()
+	case loggedonuser.FieldLastLogon:
+		return m.LastLogon()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *LoggedOnUserMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case loggedonuser.FieldName:
+		return m.OldName(ctx)
+	case loggedonuser.FieldLastLogon:
+		return m.OldLastLogon(ctx)
+	}
+	return nil, fmt.Errorf("unknown LoggedOnUser field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *LoggedOnUserMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case loggedonuser.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case loggedonuser.FieldLastLogon:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastLogon(v)
+		return nil
+	}
+	return fmt.Errorf("unknown LoggedOnUser field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *LoggedOnUserMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *LoggedOnUserMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *LoggedOnUserMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown LoggedOnUser numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *LoggedOnUserMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(loggedonuser.FieldName) {
+		fields = append(fields, loggedonuser.FieldName)
+	}
+	if m.FieldCleared(loggedonuser.FieldLastLogon) {
+		fields = append(fields, loggedonuser.FieldLastLogon)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *LoggedOnUserMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *LoggedOnUserMutation) ClearField(name string) error {
+	switch name {
+	case loggedonuser.FieldName:
+		m.ClearName()
+		return nil
+	case loggedonuser.FieldLastLogon:
+		m.ClearLastLogon()
+		return nil
+	}
+	return fmt.Errorf("unknown LoggedOnUser nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *LoggedOnUserMutation) ResetField(name string) error {
+	switch name {
+	case loggedonuser.FieldName:
+		m.ResetName()
+		return nil
+	case loggedonuser.FieldLastLogon:
+		m.ResetLastLogon()
+		return nil
+	}
+	return fmt.Errorf("unknown LoggedOnUser field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *LoggedOnUserMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.owner != nil {
+		edges = append(edges, loggedonuser.EdgeOwner)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *LoggedOnUserMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case loggedonuser.EdgeOwner:
+		if id := m.owner; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *LoggedOnUserMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *LoggedOnUserMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *LoggedOnUserMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedowner {
+		edges = append(edges, loggedonuser.EdgeOwner)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *LoggedOnUserMutation) EdgeCleared(name string) bool {
+	switch name {
+	case loggedonuser.EdgeOwner:
+		return m.clearedowner
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *LoggedOnUserMutation) ClearEdge(name string) error {
+	switch name {
+	case loggedonuser.EdgeOwner:
+		m.ClearOwner()
+		return nil
+	}
+	return fmt.Errorf("unknown LoggedOnUser unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *LoggedOnUserMutation) ResetEdge(name string) error {
+	switch name {
+	case loggedonuser.EdgeOwner:
+		m.ResetOwner()
+		return nil
+	}
+	return fmt.Errorf("unknown LoggedOnUser edge %s", name)
 }
 
 // LogicalDiskMutation represents an operation that mutates the LogicalDisk nodes in the graph.

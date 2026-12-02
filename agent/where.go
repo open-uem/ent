@@ -1881,6 +1881,29 @@ func HasMonitorsWith(preds ...predicate.Monitor) predicate.Agent {
 	})
 }
 
+// HasLoggedonusers applies the HasEdge predicate on the "loggedonusers" edge.
+func HasLoggedonusers() predicate.Agent {
+	return predicate.Agent(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, LoggedonusersTable, LoggedonusersColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasLoggedonusersWith applies the HasEdge predicate on the "loggedonusers" edge with a given conditions (other predicates).
+func HasLoggedonusersWith(preds ...predicate.LoggedOnUser) predicate.Agent {
+	return predicate.Agent(func(s *sql.Selector) {
+		step := newLoggedonusersStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasShares applies the HasEdge predicate on the "shares" edge.
 func HasShares() predicate.Agent {
 	return predicate.Agent(func(s *sql.Selector) {

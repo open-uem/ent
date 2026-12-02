@@ -23,6 +23,7 @@ import (
 	"github.com/open-uem/ent/certificate"
 	"github.com/open-uem/ent/computer"
 	"github.com/open-uem/ent/deployment"
+	"github.com/open-uem/ent/loggedonuser"
 	"github.com/open-uem/ent/logicaldisk"
 	"github.com/open-uem/ent/memoryslot"
 	"github.com/open-uem/ent/metadata"
@@ -75,6 +76,8 @@ type Client struct {
 	Computer *ComputerClient
 	// Deployment is the client for interacting with the Deployment builders.
 	Deployment *DeploymentClient
+	// LoggedOnUser is the client for interacting with the LoggedOnUser builders.
+	LoggedOnUser *LoggedOnUserClient
 	// LogicalDisk is the client for interacting with the LogicalDisk builders.
 	LogicalDisk *LogicalDiskClient
 	// MemorySlot is the client for interacting with the MemorySlot builders.
@@ -155,6 +158,7 @@ func (c *Client) init() {
 	c.Certificate = NewCertificateClient(c.config)
 	c.Computer = NewComputerClient(c.config)
 	c.Deployment = NewDeploymentClient(c.config)
+	c.LoggedOnUser = NewLoggedOnUserClient(c.config)
 	c.LogicalDisk = NewLogicalDiskClient(c.config)
 	c.MemorySlot = NewMemorySlotClient(c.config)
 	c.Metadata = NewMetadataClient(c.config)
@@ -285,6 +289,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Certificate:           NewCertificateClient(cfg),
 		Computer:              NewComputerClient(cfg),
 		Deployment:            NewDeploymentClient(cfg),
+		LoggedOnUser:          NewLoggedOnUserClient(cfg),
 		LogicalDisk:           NewLogicalDiskClient(cfg),
 		MemorySlot:            NewMemorySlotClient(cfg),
 		Metadata:              NewMetadataClient(cfg),
@@ -342,6 +347,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Certificate:           NewCertificateClient(cfg),
 		Computer:              NewComputerClient(cfg),
 		Deployment:            NewDeploymentClient(cfg),
+		LoggedOnUser:          NewLoggedOnUserClient(cfg),
 		LogicalDisk:           NewLogicalDiskClient(cfg),
 		MemorySlot:            NewMemorySlotClient(cfg),
 		Metadata:              NewMetadataClient(cfg),
@@ -403,12 +409,12 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.Agent, c.Antivirus, c.App, c.Authentication, c.Certificate, c.Computer,
-		c.Deployment, c.LogicalDisk, c.MemorySlot, c.Metadata, c.Monitor, c.Netbird,
-		c.NetbirdSettings, c.NetworkAdapter, c.OperatingSystem, c.OrgMetadata,
-		c.PhysicalDisk, c.Printer, c.Profile, c.ProfileIssue, c.RecoveryCode,
-		c.Release, c.Revocation, c.Rustdesk, c.Server, c.Sessions, c.Settings, c.Share,
-		c.Site, c.SoftwarePackage, c.SystemUpdate, c.Tag, c.Task, c.TaskReport,
-		c.Tenant, c.Update, c.User, c.WingetConfigExclusion,
+		c.Deployment, c.LoggedOnUser, c.LogicalDisk, c.MemorySlot, c.Metadata,
+		c.Monitor, c.Netbird, c.NetbirdSettings, c.NetworkAdapter, c.OperatingSystem,
+		c.OrgMetadata, c.PhysicalDisk, c.Printer, c.Profile, c.ProfileIssue,
+		c.RecoveryCode, c.Release, c.Revocation, c.Rustdesk, c.Server, c.Sessions,
+		c.Settings, c.Share, c.Site, c.SoftwarePackage, c.SystemUpdate, c.Tag, c.Task,
+		c.TaskReport, c.Tenant, c.Update, c.User, c.WingetConfigExclusion,
 	} {
 		n.Use(hooks...)
 	}
@@ -419,12 +425,12 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.Agent, c.Antivirus, c.App, c.Authentication, c.Certificate, c.Computer,
-		c.Deployment, c.LogicalDisk, c.MemorySlot, c.Metadata, c.Monitor, c.Netbird,
-		c.NetbirdSettings, c.NetworkAdapter, c.OperatingSystem, c.OrgMetadata,
-		c.PhysicalDisk, c.Printer, c.Profile, c.ProfileIssue, c.RecoveryCode,
-		c.Release, c.Revocation, c.Rustdesk, c.Server, c.Sessions, c.Settings, c.Share,
-		c.Site, c.SoftwarePackage, c.SystemUpdate, c.Tag, c.Task, c.TaskReport,
-		c.Tenant, c.Update, c.User, c.WingetConfigExclusion,
+		c.Deployment, c.LoggedOnUser, c.LogicalDisk, c.MemorySlot, c.Metadata,
+		c.Monitor, c.Netbird, c.NetbirdSettings, c.NetworkAdapter, c.OperatingSystem,
+		c.OrgMetadata, c.PhysicalDisk, c.Printer, c.Profile, c.ProfileIssue,
+		c.RecoveryCode, c.Release, c.Revocation, c.Rustdesk, c.Server, c.Sessions,
+		c.Settings, c.Share, c.Site, c.SoftwarePackage, c.SystemUpdate, c.Tag, c.Task,
+		c.TaskReport, c.Tenant, c.Update, c.User, c.WingetConfigExclusion,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -447,6 +453,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Computer.mutate(ctx, m)
 	case *DeploymentMutation:
 		return c.Deployment.mutate(ctx, m)
+	case *LoggedOnUserMutation:
+		return c.LoggedOnUser.mutate(ctx, m)
 	case *LogicalDiskMutation:
 		return c.LogicalDisk.mutate(ctx, m)
 	case *MemorySlotMutation:
@@ -727,6 +735,22 @@ func (c *AgentClient) QueryMonitors(a *Agent) *MonitorQuery {
 			sqlgraph.From(agent.Table, agent.FieldID, id),
 			sqlgraph.To(monitor.Table, monitor.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, agent.MonitorsTable, agent.MonitorsColumn),
+		)
+		fromV = sqlgraph.Neighbors(a.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryLoggedonusers queries the loggedonusers edge of a Agent.
+func (c *AgentClient) QueryLoggedonusers(a *Agent) *LoggedOnUserQuery {
+	query := (&LoggedOnUserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := a.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(agent.Table, agent.FieldID, id),
+			sqlgraph.To(loggedonuser.Table, loggedonuser.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, agent.LoggedonusersTable, agent.LoggedonusersColumn),
 		)
 		fromV = sqlgraph.Neighbors(a.driver.Dialect(), step)
 		return fromV, nil
@@ -1842,6 +1866,155 @@ func (c *DeploymentClient) mutate(ctx context.Context, m *DeploymentMutation) (V
 		return (&DeploymentDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Deployment mutation op: %q", m.Op())
+	}
+}
+
+// LoggedOnUserClient is a client for the LoggedOnUser schema.
+type LoggedOnUserClient struct {
+	config
+}
+
+// NewLoggedOnUserClient returns a client for the LoggedOnUser from the given config.
+func NewLoggedOnUserClient(c config) *LoggedOnUserClient {
+	return &LoggedOnUserClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `loggedonuser.Hooks(f(g(h())))`.
+func (c *LoggedOnUserClient) Use(hooks ...Hook) {
+	c.hooks.LoggedOnUser = append(c.hooks.LoggedOnUser, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `loggedonuser.Intercept(f(g(h())))`.
+func (c *LoggedOnUserClient) Intercept(interceptors ...Interceptor) {
+	c.inters.LoggedOnUser = append(c.inters.LoggedOnUser, interceptors...)
+}
+
+// Create returns a builder for creating a LoggedOnUser entity.
+func (c *LoggedOnUserClient) Create() *LoggedOnUserCreate {
+	mutation := newLoggedOnUserMutation(c.config, OpCreate)
+	return &LoggedOnUserCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of LoggedOnUser entities.
+func (c *LoggedOnUserClient) CreateBulk(builders ...*LoggedOnUserCreate) *LoggedOnUserCreateBulk {
+	return &LoggedOnUserCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *LoggedOnUserClient) MapCreateBulk(slice any, setFunc func(*LoggedOnUserCreate, int)) *LoggedOnUserCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &LoggedOnUserCreateBulk{err: fmt.Errorf("calling to LoggedOnUserClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*LoggedOnUserCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &LoggedOnUserCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for LoggedOnUser.
+func (c *LoggedOnUserClient) Update() *LoggedOnUserUpdate {
+	mutation := newLoggedOnUserMutation(c.config, OpUpdate)
+	return &LoggedOnUserUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *LoggedOnUserClient) UpdateOne(lou *LoggedOnUser) *LoggedOnUserUpdateOne {
+	mutation := newLoggedOnUserMutation(c.config, OpUpdateOne, withLoggedOnUser(lou))
+	return &LoggedOnUserUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *LoggedOnUserClient) UpdateOneID(id int) *LoggedOnUserUpdateOne {
+	mutation := newLoggedOnUserMutation(c.config, OpUpdateOne, withLoggedOnUserID(id))
+	return &LoggedOnUserUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for LoggedOnUser.
+func (c *LoggedOnUserClient) Delete() *LoggedOnUserDelete {
+	mutation := newLoggedOnUserMutation(c.config, OpDelete)
+	return &LoggedOnUserDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *LoggedOnUserClient) DeleteOne(lou *LoggedOnUser) *LoggedOnUserDeleteOne {
+	return c.DeleteOneID(lou.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *LoggedOnUserClient) DeleteOneID(id int) *LoggedOnUserDeleteOne {
+	builder := c.Delete().Where(loggedonuser.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &LoggedOnUserDeleteOne{builder}
+}
+
+// Query returns a query builder for LoggedOnUser.
+func (c *LoggedOnUserClient) Query() *LoggedOnUserQuery {
+	return &LoggedOnUserQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeLoggedOnUser},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a LoggedOnUser entity by its id.
+func (c *LoggedOnUserClient) Get(ctx context.Context, id int) (*LoggedOnUser, error) {
+	return c.Query().Where(loggedonuser.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *LoggedOnUserClient) GetX(ctx context.Context, id int) *LoggedOnUser {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryOwner queries the owner edge of a LoggedOnUser.
+func (c *LoggedOnUserClient) QueryOwner(lou *LoggedOnUser) *AgentQuery {
+	query := (&AgentClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := lou.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(loggedonuser.Table, loggedonuser.FieldID, id),
+			sqlgraph.To(agent.Table, agent.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, loggedonuser.OwnerTable, loggedonuser.OwnerColumn),
+		)
+		fromV = sqlgraph.Neighbors(lou.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *LoggedOnUserClient) Hooks() []Hook {
+	return c.hooks.LoggedOnUser
+}
+
+// Interceptors returns the client interceptors.
+func (c *LoggedOnUserClient) Interceptors() []Interceptor {
+	return c.inters.LoggedOnUser
+}
+
+func (c *LoggedOnUserClient) mutate(ctx context.Context, m *LoggedOnUserMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&LoggedOnUserCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&LoggedOnUserUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&LoggedOnUserUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&LoggedOnUserDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown LoggedOnUser mutation op: %q", m.Op())
 	}
 }
 
@@ -6820,18 +6993,18 @@ func (c *WingetConfigExclusionClient) mutate(ctx context.Context, m *WingetConfi
 type (
 	hooks struct {
 		Agent, Antivirus, App, Authentication, Certificate, Computer, Deployment,
-		LogicalDisk, MemorySlot, Metadata, Monitor, Netbird, NetbirdSettings,
-		NetworkAdapter, OperatingSystem, OrgMetadata, PhysicalDisk, Printer, Profile,
-		ProfileIssue, RecoveryCode, Release, Revocation, Rustdesk, Server, Sessions,
-		Settings, Share, Site, SoftwarePackage, SystemUpdate, Tag, Task, TaskReport,
-		Tenant, Update, User, WingetConfigExclusion []ent.Hook
+		LoggedOnUser, LogicalDisk, MemorySlot, Metadata, Monitor, Netbird,
+		NetbirdSettings, NetworkAdapter, OperatingSystem, OrgMetadata, PhysicalDisk,
+		Printer, Profile, ProfileIssue, RecoveryCode, Release, Revocation, Rustdesk,
+		Server, Sessions, Settings, Share, Site, SoftwarePackage, SystemUpdate, Tag,
+		Task, TaskReport, Tenant, Update, User, WingetConfigExclusion []ent.Hook
 	}
 	inters struct {
 		Agent, Antivirus, App, Authentication, Certificate, Computer, Deployment,
-		LogicalDisk, MemorySlot, Metadata, Monitor, Netbird, NetbirdSettings,
-		NetworkAdapter, OperatingSystem, OrgMetadata, PhysicalDisk, Printer, Profile,
-		ProfileIssue, RecoveryCode, Release, Revocation, Rustdesk, Server, Sessions,
-		Settings, Share, Site, SoftwarePackage, SystemUpdate, Tag, Task, TaskReport,
-		Tenant, Update, User, WingetConfigExclusion []ent.Interceptor
+		LoggedOnUser, LogicalDisk, MemorySlot, Metadata, Monitor, Netbird,
+		NetbirdSettings, NetworkAdapter, OperatingSystem, OrgMetadata, PhysicalDisk,
+		Printer, Profile, ProfileIssue, RecoveryCode, Release, Revocation, Rustdesk,
+		Server, Sessions, Settings, Share, Site, SoftwarePackage, SystemUpdate, Tag,
+		Task, TaskReport, Tenant, Update, User, WingetConfigExclusion []ent.Interceptor
 	}
 )

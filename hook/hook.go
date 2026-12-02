@@ -93,6 +93,18 @@ func (f DeploymentFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.DeploymentMutation", m)
 }
 
+// The LoggedOnUserFunc type is an adapter to allow the use of ordinary
+// function as LoggedOnUser mutator.
+type LoggedOnUserFunc func(context.Context, *ent.LoggedOnUserMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f LoggedOnUserFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.LoggedOnUserMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.LoggedOnUserMutation", m)
+}
+
 // The LogicalDiskFunc type is an adapter to allow the use of ordinary
 // function as LogicalDisk mutator.
 type LogicalDiskFunc func(context.Context, *ent.LogicalDiskMutation) (ent.Value, error)

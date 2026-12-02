@@ -27,6 +27,9 @@ type Computer func(*sql.Selector)
 // Deployment is the predicate function for deployment builders.
 type Deployment func(*sql.Selector)
 
+// LoggedOnUser is the predicate function for loggedonuser builders.
+type LoggedOnUser func(*sql.Selector)
+
 // LogicalDisk is the predicate function for logicaldisk builders.
 type LogicalDisk func(*sql.Selector)
 

@@ -106,6 +106,8 @@ type AgentEdges struct {
 	Apps []*App `json:"apps,omitempty"`
 	// Monitors holds the value of the monitors edge.
 	Monitors []*Monitor `json:"monitors,omitempty"`
+	// Loggedonusers holds the value of the loggedonusers edge.
+	Loggedonusers []*LoggedOnUser `json:"loggedonusers,omitempty"`
 	// Shares holds the value of the shares edge.
 	Shares []*Share `json:"shares,omitempty"`
 	// Printers holds the value of the printers edge.
@@ -136,7 +138,7 @@ type AgentEdges struct {
 	Netbird *Netbird `json:"netbird,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [21]bool
+	loadedTypes [22]bool
 }
 
 // ComputerOrErr returns the Computer value or an error if the edge
@@ -210,10 +212,19 @@ func (e AgentEdges) MonitorsOrErr() ([]*Monitor, error) {
 	return nil, &NotLoadedError{edge: "monitors"}
 }
 
+// LoggedonusersOrErr returns the Loggedonusers value or an error if the edge
+// was not loaded in eager-loading.
+func (e AgentEdges) LoggedonusersOrErr() ([]*LoggedOnUser, error) {
+	if e.loadedTypes[7] {
+		return e.Loggedonusers, nil
+	}
+	return nil, &NotLoadedError{edge: "loggedonusers"}
+}
+
 // SharesOrErr returns the Shares value or an error if the edge
 // was not loaded in eager-loading.
 func (e AgentEdges) SharesOrErr() ([]*Share, error) {
-	if e.loadedTypes[7] {
+	if e.loadedTypes[8] {
 		return e.Shares, nil
 	}
 	return nil, &NotLoadedError{edge: "shares"}
@@ -222,7 +233,7 @@ func (e AgentEdges) SharesOrErr() ([]*Share, error) {
 // PrintersOrErr returns the Printers value or an error if the edge
 // was not loaded in eager-loading.
 func (e AgentEdges) PrintersOrErr() ([]*Printer, error) {
-	if e.loadedTypes[8] {
+	if e.loadedTypes[9] {
 		return e.Printers, nil
 	}
 	return nil, &NotLoadedError{edge: "printers"}
@@ -231,7 +242,7 @@ func (e AgentEdges) PrintersOrErr() ([]*Printer, error) {
 // NetworkadaptersOrErr returns the Networkadapters value or an error if the edge
 // was not loaded in eager-loading.
 func (e AgentEdges) NetworkadaptersOrErr() ([]*NetworkAdapter, error) {
-	if e.loadedTypes[9] {
+	if e.loadedTypes[10] {
 		return e.Networkadapters, nil
 	}
 	return nil, &NotLoadedError{edge: "networkadapters"}
@@ -240,7 +251,7 @@ func (e AgentEdges) NetworkadaptersOrErr() ([]*NetworkAdapter, error) {
 // DeploymentsOrErr returns the Deployments value or an error if the edge
 // was not loaded in eager-loading.
 func (e AgentEdges) DeploymentsOrErr() ([]*Deployment, error) {
-	if e.loadedTypes[10] {
+	if e.loadedTypes[11] {
 		return e.Deployments, nil
 	}
 	return nil, &NotLoadedError{edge: "deployments"}
@@ -249,7 +260,7 @@ func (e AgentEdges) DeploymentsOrErr() ([]*Deployment, error) {
 // UpdatesOrErr returns the Updates value or an error if the edge
 // was not loaded in eager-loading.
 func (e AgentEdges) UpdatesOrErr() ([]*Update, error) {
-	if e.loadedTypes[11] {
+	if e.loadedTypes[12] {
 		return e.Updates, nil
 	}
 	return nil, &NotLoadedError{edge: "updates"}
@@ -258,7 +269,7 @@ func (e AgentEdges) UpdatesOrErr() ([]*Update, error) {
 // TagsOrErr returns the Tags value or an error if the edge
 // was not loaded in eager-loading.
 func (e AgentEdges) TagsOrErr() ([]*Tag, error) {
-	if e.loadedTypes[12] {
+	if e.loadedTypes[13] {
 		return e.Tags, nil
 	}
 	return nil, &NotLoadedError{edge: "tags"}
@@ -267,7 +278,7 @@ func (e AgentEdges) TagsOrErr() ([]*Tag, error) {
 // MetadataOrErr returns the Metadata value or an error if the edge
 // was not loaded in eager-loading.
 func (e AgentEdges) MetadataOrErr() ([]*Metadata, error) {
-	if e.loadedTypes[13] {
+	if e.loadedTypes[14] {
 		return e.Metadata, nil
 	}
 	return nil, &NotLoadedError{edge: "metadata"}
@@ -276,7 +287,7 @@ func (e AgentEdges) MetadataOrErr() ([]*Metadata, error) {
 // WingetcfgexclusionsOrErr returns the Wingetcfgexclusions value or an error if the edge
 // was not loaded in eager-loading.
 func (e AgentEdges) WingetcfgexclusionsOrErr() ([]*WingetConfigExclusion, error) {
-	if e.loadedTypes[14] {
+	if e.loadedTypes[15] {
 		return e.Wingetcfgexclusions, nil
 	}
 	return nil, &NotLoadedError{edge: "wingetcfgexclusions"}
@@ -285,7 +296,7 @@ func (e AgentEdges) WingetcfgexclusionsOrErr() ([]*WingetConfigExclusion, error)
 // MemoryslotsOrErr returns the Memoryslots value or an error if the edge
 // was not loaded in eager-loading.
 func (e AgentEdges) MemoryslotsOrErr() ([]*MemorySlot, error) {
-	if e.loadedTypes[15] {
+	if e.loadedTypes[16] {
 		return e.Memoryslots, nil
 	}
 	return nil, &NotLoadedError{edge: "memoryslots"}
@@ -296,7 +307,7 @@ func (e AgentEdges) MemoryslotsOrErr() ([]*MemorySlot, error) {
 func (e AgentEdges) ReleaseOrErr() (*Release, error) {
 	if e.Release != nil {
 		return e.Release, nil
-	} else if e.loadedTypes[16] {
+	} else if e.loadedTypes[17] {
 		return nil, &NotFoundError{label: release.Label}
 	}
 	return nil, &NotLoadedError{edge: "release"}
@@ -305,7 +316,7 @@ func (e AgentEdges) ReleaseOrErr() (*Release, error) {
 // ProfileissueOrErr returns the Profileissue value or an error if the edge
 // was not loaded in eager-loading.
 func (e AgentEdges) ProfileissueOrErr() ([]*ProfileIssue, error) {
-	if e.loadedTypes[17] {
+	if e.loadedTypes[18] {
 		return e.Profileissue, nil
 	}
 	return nil, &NotLoadedError{edge: "profileissue"}
@@ -314,7 +325,7 @@ func (e AgentEdges) ProfileissueOrErr() ([]*ProfileIssue, error) {
 // SiteOrErr returns the Site value or an error if the edge
 // was not loaded in eager-loading.
 func (e AgentEdges) SiteOrErr() ([]*Site, error) {
-	if e.loadedTypes[18] {
+	if e.loadedTypes[19] {
 		return e.Site, nil
 	}
 	return nil, &NotLoadedError{edge: "site"}
@@ -323,7 +334,7 @@ func (e AgentEdges) SiteOrErr() ([]*Site, error) {
 // PhysicaldisksOrErr returns the Physicaldisks value or an error if the edge
 // was not loaded in eager-loading.
 func (e AgentEdges) PhysicaldisksOrErr() ([]*PhysicalDisk, error) {
-	if e.loadedTypes[19] {
+	if e.loadedTypes[20] {
 		return e.Physicaldisks, nil
 	}
 	return nil, &NotLoadedError{edge: "physicaldisks"}
@@ -334,7 +345,7 @@ func (e AgentEdges) PhysicaldisksOrErr() ([]*PhysicalDisk, error) {
 func (e AgentEdges) NetbirdOrErr() (*Netbird, error) {
 	if e.Netbird != nil {
 		return e.Netbird, nil
-	} else if e.loadedTypes[20] {
+	} else if e.loadedTypes[21] {
 		return nil, &NotFoundError{label: netbird.Label}
 	}
 	return nil, &NotLoadedError{edge: "netbird"}
@@ -607,6 +618,11 @@ func (a *Agent) QueryApps() *AppQuery {
 // QueryMonitors queries the "monitors" edge of the Agent entity.
 func (a *Agent) QueryMonitors() *MonitorQuery {
 	return NewAgentClient(a.config).QueryMonitors(a)
+}
+
+// QueryLoggedonusers queries the "loggedonusers" edge of the Agent entity.
+func (a *Agent) QueryLoggedonusers() *LoggedOnUserQuery {
+	return NewAgentClient(a.config).QueryLoggedonusers(a)
 }
 
 // QueryShares queries the "shares" edge of the Agent entity.

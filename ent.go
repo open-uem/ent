@@ -19,6 +19,7 @@ import (
 	"github.com/open-uem/ent/certificate"
 	"github.com/open-uem/ent/computer"
 	"github.com/open-uem/ent/deployment"
+	"github.com/open-uem/ent/loggedonuser"
 	"github.com/open-uem/ent/logicaldisk"
 	"github.com/open-uem/ent/memoryslot"
 	"github.com/open-uem/ent/metadata"
@@ -117,6 +118,7 @@ func checkColumn(table, column string) error {
 			certificate.Table:           certificate.ValidColumn,
 			computer.Table:              computer.ValidColumn,
 			deployment.Table:            deployment.ValidColumn,
+			loggedonuser.Table:          loggedonuser.ValidColumn,
 			logicaldisk.Table:           logicaldisk.ValidColumn,
 			memoryslot.Table:            memoryslot.ValidColumn,
 			metadata.Table:              metadata.ValidColumn,
