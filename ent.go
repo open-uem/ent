@@ -49,6 +49,7 @@ import (
 	"github.com/open-uem/ent/tenant"
 	"github.com/open-uem/ent/update"
 	"github.com/open-uem/ent/user"
+	"github.com/open-uem/ent/windowsupdateinstall"
 	"github.com/open-uem/ent/wingetconfigexclusion"
 )
 
@@ -147,6 +148,7 @@ func checkColumn(table, column string) error {
 			tenant.Table:                tenant.ValidColumn,
 			update.Table:                update.ValidColumn,
 			user.Table:                  user.ValidColumn,
+			windowsupdateinstall.Table:  windowsupdateinstall.ValidColumn,
 			wingetconfigexclusion.Table: wingetconfigexclusion.ValidColumn,
 		})
 	})

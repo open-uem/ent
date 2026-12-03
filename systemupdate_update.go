@@ -86,6 +86,26 @@ func (suu *SystemUpdateUpdate) SetNillablePendingUpdates(b *bool) *SystemUpdateU
 	return suu
 }
 
+// SetRebootRequired sets the "reboot_required" field.
+func (suu *SystemUpdateUpdate) SetRebootRequired(b bool) *SystemUpdateUpdate {
+	suu.mutation.SetRebootRequired(b)
+	return suu
+}
+
+// SetNillableRebootRequired sets the "reboot_required" field if the given value is not nil.
+func (suu *SystemUpdateUpdate) SetNillableRebootRequired(b *bool) *SystemUpdateUpdate {
+	if b != nil {
+		suu.SetRebootRequired(*b)
+	}
+	return suu
+}
+
+// ClearRebootRequired clears the value of the "reboot_required" field.
+func (suu *SystemUpdateUpdate) ClearRebootRequired() *SystemUpdateUpdate {
+	suu.mutation.ClearRebootRequired()
+	return suu
+}
+
 // SetOwnerID sets the "owner" edge to the Agent entity by ID.
 func (suu *SystemUpdateUpdate) SetOwnerID(id string) *SystemUpdateUpdate {
 	suu.mutation.SetOwnerID(id)
@@ -172,6 +192,12 @@ func (suu *SystemUpdateUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	}
 	if value, ok := suu.mutation.PendingUpdates(); ok {
 		_spec.SetField(systemupdate.FieldPendingUpdates, field.TypeBool, value)
+	}
+	if value, ok := suu.mutation.RebootRequired(); ok {
+		_spec.SetField(systemupdate.FieldRebootRequired, field.TypeBool, value)
+	}
+	if suu.mutation.RebootRequiredCleared() {
+		_spec.ClearField(systemupdate.FieldRebootRequired, field.TypeBool)
 	}
 	if suu.mutation.OwnerCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -277,6 +303,26 @@ func (suuo *SystemUpdateUpdateOne) SetNillablePendingUpdates(b *bool) *SystemUpd
 	if b != nil {
 		suuo.SetPendingUpdates(*b)
 	}
+	return suuo
+}
+
+// SetRebootRequired sets the "reboot_required" field.
+func (suuo *SystemUpdateUpdateOne) SetRebootRequired(b bool) *SystemUpdateUpdateOne {
+	suuo.mutation.SetRebootRequired(b)
+	return suuo
+}
+
+// SetNillableRebootRequired sets the "reboot_required" field if the given value is not nil.
+func (suuo *SystemUpdateUpdateOne) SetNillableRebootRequired(b *bool) *SystemUpdateUpdateOne {
+	if b != nil {
+		suuo.SetRebootRequired(*b)
+	}
+	return suuo
+}
+
+// ClearRebootRequired clears the value of the "reboot_required" field.
+func (suuo *SystemUpdateUpdateOne) ClearRebootRequired() *SystemUpdateUpdateOne {
+	suuo.mutation.ClearRebootRequired()
 	return suuo
 }
 
@@ -396,6 +442,12 @@ func (suuo *SystemUpdateUpdateOne) sqlSave(ctx context.Context) (_node *SystemUp
 	}
 	if value, ok := suuo.mutation.PendingUpdates(); ok {
 		_spec.SetField(systemupdate.FieldPendingUpdates, field.TypeBool, value)
+	}
+	if value, ok := suuo.mutation.RebootRequired(); ok {
+		_spec.SetField(systemupdate.FieldRebootRequired, field.TypeBool, value)
+	}
+	if suuo.mutation.RebootRequiredCleared() {
+		_spec.ClearField(systemupdate.FieldRebootRequired, field.TypeBool)
 	}
 	if suuo.mutation.OwnerCleared() {
 		edge := &sqlgraph.EdgeSpec{

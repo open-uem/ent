@@ -34,39 +34,41 @@ import (
 	"github.com/open-uem/ent/systemupdate"
 	"github.com/open-uem/ent/tag"
 	"github.com/open-uem/ent/update"
+	"github.com/open-uem/ent/windowsupdateinstall"
 	"github.com/open-uem/ent/wingetconfigexclusion"
 )
 
 // AgentQuery is the builder for querying Agent entities.
 type AgentQuery struct {
 	config
-	ctx                     *QueryContext
-	order                   []agent.OrderOption
-	inters                  []Interceptor
-	predicates              []predicate.Agent
-	withComputer            *ComputerQuery
-	withOperatingsystem     *OperatingSystemQuery
-	withSystemupdate        *SystemUpdateQuery
-	withAntivirus           *AntivirusQuery
-	withLogicaldisks        *LogicalDiskQuery
-	withApps                *AppQuery
-	withMonitors            *MonitorQuery
-	withShares              *ShareQuery
-	withPrinters            *PrinterQuery
-	withNetworkadapters     *NetworkAdapterQuery
-	withDeployments         *DeploymentQuery
-	withUpdates             *UpdateQuery
-	withTags                *TagQuery
-	withMetadata            *MetadataQuery
-	withWingetcfgexclusions *WingetConfigExclusionQuery
-	withMemoryslots         *MemorySlotQuery
-	withRelease             *ReleaseQuery
-	withProfileissue        *ProfileIssueQuery
-	withSite                *SiteQuery
-	withPhysicaldisks       *PhysicalDiskQuery
-	withNetbird             *NetbirdQuery
-	withFKs                 bool
-	modifiers               []func(*sql.Selector)
+	ctx                       *QueryContext
+	order                     []agent.OrderOption
+	inters                    []Interceptor
+	predicates                []predicate.Agent
+	withComputer              *ComputerQuery
+	withOperatingsystem       *OperatingSystemQuery
+	withSystemupdate          *SystemUpdateQuery
+	withAntivirus             *AntivirusQuery
+	withLogicaldisks          *LogicalDiskQuery
+	withApps                  *AppQuery
+	withMonitors              *MonitorQuery
+	withShares                *ShareQuery
+	withPrinters              *PrinterQuery
+	withNetworkadapters       *NetworkAdapterQuery
+	withDeployments           *DeploymentQuery
+	withWindowsupdateinstalls *WindowsUpdateInstallQuery
+	withUpdates               *UpdateQuery
+	withTags                  *TagQuery
+	withMetadata              *MetadataQuery
+	withWingetcfgexclusions   *WingetConfigExclusionQuery
+	withMemoryslots           *MemorySlotQuery
+	withRelease               *ReleaseQuery
+	withProfileissue          *ProfileIssueQuery
+	withSite                  *SiteQuery
+	withPhysicaldisks         *PhysicalDiskQuery
+	withNetbird               *NetbirdQuery
+	withFKs                   bool
+	modifiers                 []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -338,6 +340,28 @@ func (aq *AgentQuery) QueryDeployments() *DeploymentQuery {
 			sqlgraph.From(agent.Table, agent.FieldID, selector),
 			sqlgraph.To(deployment.Table, deployment.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, agent.DeploymentsTable, agent.DeploymentsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(aq.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryWindowsupdateinstalls chains the current query on the "windowsupdateinstalls" edge.
+func (aq *AgentQuery) QueryWindowsupdateinstalls() *WindowsUpdateInstallQuery {
+	query := (&WindowsUpdateInstallClient{config: aq.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := aq.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := aq.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(agent.Table, agent.FieldID, selector),
+			sqlgraph.To(windowsupdateinstall.Table, windowsupdateinstall.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, agent.WindowsupdateinstallsTable, agent.WindowsupdateinstallsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(aq.driver.Dialect(), step)
 		return fromU, nil
@@ -752,32 +776,33 @@ func (aq *AgentQuery) Clone() *AgentQuery {
 		return nil
 	}
 	return &AgentQuery{
-		config:                  aq.config,
-		ctx:                     aq.ctx.Clone(),
-		order:                   append([]agent.OrderOption{}, aq.order...),
-		inters:                  append([]Interceptor{}, aq.inters...),
-		predicates:              append([]predicate.Agent{}, aq.predicates...),
-		withComputer:            aq.withComputer.Clone(),
-		withOperatingsystem:     aq.withOperatingsystem.Clone(),
-		withSystemupdate:        aq.withSystemupdate.Clone(),
-		withAntivirus:           aq.withAntivirus.Clone(),
-		withLogicaldisks:        aq.withLogicaldisks.Clone(),
-		withApps:                aq.withApps.Clone(),
-		withMonitors:            aq.withMonitors.Clone(),
-		withShares:              aq.withShares.Clone(),
-		withPrinters:            aq.withPrinters.Clone(),
-		withNetworkadapters:     aq.withNetworkadapters.Clone(),
-		withDeployments:         aq.withDeployments.Clone(),
-		withUpdates:             aq.withUpdates.Clone(),
-		withTags:                aq.withTags.Clone(),
-		withMetadata:            aq.withMetadata.Clone(),
-		withWingetcfgexclusions: aq.withWingetcfgexclusions.Clone(),
-		withMemoryslots:         aq.withMemoryslots.Clone(),
-		withRelease:             aq.withRelease.Clone(),
-		withProfileissue:        aq.withProfileissue.Clone(),
-		withSite:                aq.withSite.Clone(),
-		withPhysicaldisks:       aq.withPhysicaldisks.Clone(),
-		withNetbird:             aq.withNetbird.Clone(),
+		config:                    aq.config,
+		ctx:                       aq.ctx.Clone(),
+		order:                     append([]agent.OrderOption{}, aq.order...),
+		inters:                    append([]Interceptor{}, aq.inters...),
+		predicates:                append([]predicate.Agent{}, aq.predicates...),
+		withComputer:              aq.withComputer.Clone(),
+		withOperatingsystem:       aq.withOperatingsystem.Clone(),
+		withSystemupdate:          aq.withSystemupdate.Clone(),
+		withAntivirus:             aq.withAntivirus.Clone(),
+		withLogicaldisks:          aq.withLogicaldisks.Clone(),
+		withApps:                  aq.withApps.Clone(),
+		withMonitors:              aq.withMonitors.Clone(),
+		withShares:                aq.withShares.Clone(),
+		withPrinters:              aq.withPrinters.Clone(),
+		withNetworkadapters:       aq.withNetworkadapters.Clone(),
+		withDeployments:           aq.withDeployments.Clone(),
+		withWindowsupdateinstalls: aq.withWindowsupdateinstalls.Clone(),
+		withUpdates:               aq.withUpdates.Clone(),
+		withTags:                  aq.withTags.Clone(),
+		withMetadata:              aq.withMetadata.Clone(),
+		withWingetcfgexclusions:   aq.withWingetcfgexclusions.Clone(),
+		withMemoryslots:           aq.withMemoryslots.Clone(),
+		withRelease:               aq.withRelease.Clone(),
+		withProfileissue:          aq.withProfileissue.Clone(),
+		withSite:                  aq.withSite.Clone(),
+		withPhysicaldisks:         aq.withPhysicaldisks.Clone(),
+		withNetbird:               aq.withNetbird.Clone(),
 		// clone intermediate query.
 		sql:       aq.sql.Clone(),
 		path:      aq.path,
@@ -903,6 +928,17 @@ func (aq *AgentQuery) WithDeployments(opts ...func(*DeploymentQuery)) *AgentQuer
 		opt(query)
 	}
 	aq.withDeployments = query
+	return aq
+}
+
+// WithWindowsupdateinstalls tells the query-builder to eager-load the nodes that are connected to
+// the "windowsupdateinstalls" edge. The optional arguments are used to configure the query builder of the edge.
+func (aq *AgentQuery) WithWindowsupdateinstalls(opts ...func(*WindowsUpdateInstallQuery)) *AgentQuery {
+	query := (&WindowsUpdateInstallClient{config: aq.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	aq.withWindowsupdateinstalls = query
 	return aq
 }
 
@@ -1095,7 +1131,7 @@ func (aq *AgentQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Agent,
 		nodes       = []*Agent{}
 		withFKs     = aq.withFKs
 		_spec       = aq.querySpec()
-		loadedTypes = [21]bool{
+		loadedTypes = [22]bool{
 			aq.withComputer != nil,
 			aq.withOperatingsystem != nil,
 			aq.withSystemupdate != nil,
@@ -1107,6 +1143,7 @@ func (aq *AgentQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Agent,
 			aq.withPrinters != nil,
 			aq.withNetworkadapters != nil,
 			aq.withDeployments != nil,
+			aq.withWindowsupdateinstalls != nil,
 			aq.withUpdates != nil,
 			aq.withTags != nil,
 			aq.withMetadata != nil,
@@ -1216,6 +1253,15 @@ func (aq *AgentQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Agent,
 		if err := aq.loadDeployments(ctx, query, nodes,
 			func(n *Agent) { n.Edges.Deployments = []*Deployment{} },
 			func(n *Agent, e *Deployment) { n.Edges.Deployments = append(n.Edges.Deployments, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := aq.withWindowsupdateinstalls; query != nil {
+		if err := aq.loadWindowsupdateinstalls(ctx, query, nodes,
+			func(n *Agent) { n.Edges.Windowsupdateinstalls = []*WindowsUpdateInstall{} },
+			func(n *Agent, e *WindowsUpdateInstall) {
+				n.Edges.Windowsupdateinstalls = append(n.Edges.Windowsupdateinstalls, e)
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -1616,6 +1662,37 @@ func (aq *AgentQuery) loadDeployments(ctx context.Context, query *DeploymentQuer
 		node, ok := nodeids[*fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "agent_deployments" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (aq *AgentQuery) loadWindowsupdateinstalls(ctx context.Context, query *WindowsUpdateInstallQuery, nodes []*Agent, init func(*Agent), assign func(*Agent, *WindowsUpdateInstall)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*Agent)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	query.withFKs = true
+	query.Where(predicate.WindowsUpdateInstall(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(agent.WindowsupdateinstallsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.agent_windowsupdateinstalls
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "agent_windowsupdateinstalls" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "agent_windowsupdateinstalls" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}

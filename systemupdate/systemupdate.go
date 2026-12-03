@@ -20,6 +20,8 @@ const (
 	FieldLastSearch = "last_search"
 	// FieldPendingUpdates holds the string denoting the pending_updates field in the database.
 	FieldPendingUpdates = "pending_updates"
+	// FieldRebootRequired holds the string denoting the reboot_required field in the database.
+	FieldRebootRequired = "reboot_required"
 	// EdgeOwner holds the string denoting the owner edge name in mutations.
 	EdgeOwner = "owner"
 	// AgentFieldID holds the string denoting the ID field of the Agent.
@@ -42,6 +44,7 @@ var Columns = []string{
 	FieldLastInstall,
 	FieldLastSearch,
 	FieldPendingUpdates,
+	FieldRebootRequired,
 }
 
 // ForeignKeys holds the SQL foreign-keys that are owned by the "system_updates"
@@ -64,6 +67,11 @@ func ValidColumn(column string) bool {
 	}
 	return false
 }
+
+var (
+	// DefaultRebootRequired holds the default value on creation for the "reboot_required" field.
+	DefaultRebootRequired bool
+)
 
 // OrderOption defines the ordering options for the SystemUpdate queries.
 type OrderOption func(*sql.Selector)
@@ -91,6 +99,11 @@ func ByLastSearch(opts ...sql.OrderTermOption) OrderOption {
 // ByPendingUpdates orders the results by the pending_updates field.
 func ByPendingUpdates(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldPendingUpdates, opts...).ToFunc()
+}
+
+// ByRebootRequired orders the results by the reboot_required field.
+func ByRebootRequired(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRebootRequired, opts...).ToFunc()
 }
 
 // ByOwnerField orders the results by owner field.

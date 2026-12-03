@@ -801,6 +801,7 @@ var (
 		{Name: "last_install", Type: field.TypeTime},
 		{Name: "last_search", Type: field.TypeTime},
 		{Name: "pending_updates", Type: field.TypeBool},
+		{Name: "reboot_required", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "agent_systemupdate", Type: field.TypeString, Unique: true},
 	}
 	// SystemUpdatesTable holds the schema information for the "system_updates" table.
@@ -811,7 +812,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "system_updates_agents_systemupdate",
-				Columns:    []*schema.Column{SystemUpdatesColumns[5]},
+				Columns:    []*schema.Column{SystemUpdatesColumns[6]},
 				RefColumns: []*schema.Column{AgentsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -1077,6 +1078,32 @@ var (
 			},
 		},
 	}
+	// WindowsUpdateInstallsColumns holds the columns for the "windows_update_installs" table.
+	WindowsUpdateInstallsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "update_id", Type: field.TypeString, Nullable: true},
+		{Name: "title", Type: field.TypeString},
+		{Name: "kb", Type: field.TypeString, Nullable: true},
+		{Name: "success", Type: field.TypeBool, Default: false},
+		{Name: "error", Type: field.TypeString, Nullable: true},
+		{Name: "reboot_required", Type: field.TypeBool, Default: false},
+		{Name: "installed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "agent_windowsupdateinstalls", Type: field.TypeString},
+	}
+	// WindowsUpdateInstallsTable holds the schema information for the "windows_update_installs" table.
+	WindowsUpdateInstallsTable = &schema.Table{
+		Name:       "windows_update_installs",
+		Columns:    WindowsUpdateInstallsColumns,
+		PrimaryKey: []*schema.Column{WindowsUpdateInstallsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "windows_update_installs_agents_windowsupdateinstalls",
+				Columns:    []*schema.Column{WindowsUpdateInstallsColumns[8]},
+				RefColumns: []*schema.Column{AgentsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
 	// WingetConfigExclusionsColumns holds the columns for the "winget_config_exclusions" table.
 	WingetConfigExclusionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -1287,6 +1314,7 @@ var (
 		TenantsTable,
 		UpdatesTable,
 		UsersTable,
+		WindowsUpdateInstallsTable,
 		WingetConfigExclusionsTable,
 		AgentTagsTable,
 		ProfileTagsTable,
@@ -1331,6 +1359,7 @@ func init() {
 	TaskReportsTable.ForeignKeys[1].RefTable = TasksTable
 	TenantsTable.ForeignKeys[0].RefTable = NetbirdSettingsTable
 	UpdatesTable.ForeignKeys[0].RefTable = AgentsTable
+	WindowsUpdateInstallsTable.ForeignKeys[0].RefTable = AgentsTable
 	WingetConfigExclusionsTable.ForeignKeys[0].RefTable = AgentsTable
 	AgentTagsTable.ForeignKeys[0].RefTable = AgentsTable
 	AgentTagsTable.ForeignKeys[1].RefTable = TagsTable

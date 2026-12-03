@@ -86,6 +86,8 @@ type Tx struct {
 	Update *UpdateClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
+	// WindowsUpdateInstall is the client for interacting with the WindowsUpdateInstall builders.
+	WindowsUpdateInstall *WindowsUpdateInstallClient
 	// WingetConfigExclusion is the client for interacting with the WingetConfigExclusion builders.
 	WingetConfigExclusion *WingetConfigExclusionClient
 
@@ -256,6 +258,7 @@ func (tx *Tx) init() {
 	tx.Tenant = NewTenantClient(tx.config)
 	tx.Update = NewUpdateClient(tx.config)
 	tx.User = NewUserClient(tx.config)
+	tx.WindowsUpdateInstall = NewWindowsUpdateInstallClient(tx.config)
 	tx.WingetConfigExclusion = NewWingetConfigExclusionClient(tx.config)
 }
 

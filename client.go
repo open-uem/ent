@@ -53,6 +53,7 @@ import (
 	"github.com/open-uem/ent/tenant"
 	"github.com/open-uem/ent/update"
 	"github.com/open-uem/ent/user"
+	"github.com/open-uem/ent/windowsupdateinstall"
 	"github.com/open-uem/ent/wingetconfigexclusion"
 )
 
@@ -135,6 +136,8 @@ type Client struct {
 	Update *UpdateClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
+	// WindowsUpdateInstall is the client for interacting with the WindowsUpdateInstall builders.
+	WindowsUpdateInstall *WindowsUpdateInstallClient
 	// WingetConfigExclusion is the client for interacting with the WingetConfigExclusion builders.
 	WingetConfigExclusion *WingetConfigExclusionClient
 }
@@ -185,6 +188,7 @@ func (c *Client) init() {
 	c.Tenant = NewTenantClient(c.config)
 	c.Update = NewUpdateClient(c.config)
 	c.User = NewUserClient(c.config)
+	c.WindowsUpdateInstall = NewWindowsUpdateInstallClient(c.config)
 	c.WingetConfigExclusion = NewWingetConfigExclusionClient(c.config)
 }
 
@@ -315,6 +319,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Tenant:                NewTenantClient(cfg),
 		Update:                NewUpdateClient(cfg),
 		User:                  NewUserClient(cfg),
+		WindowsUpdateInstall:  NewWindowsUpdateInstallClient(cfg),
 		WingetConfigExclusion: NewWingetConfigExclusionClient(cfg),
 	}, nil
 }
@@ -372,6 +377,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Tenant:                NewTenantClient(cfg),
 		Update:                NewUpdateClient(cfg),
 		User:                  NewUserClient(cfg),
+		WindowsUpdateInstall:  NewWindowsUpdateInstallClient(cfg),
 		WingetConfigExclusion: NewWingetConfigExclusionClient(cfg),
 	}, nil
 }
@@ -408,7 +414,7 @@ func (c *Client) Use(hooks ...Hook) {
 		c.PhysicalDisk, c.Printer, c.Profile, c.ProfileIssue, c.RecoveryCode,
 		c.Release, c.Revocation, c.Rustdesk, c.Server, c.Sessions, c.Settings, c.Share,
 		c.Site, c.SoftwarePackage, c.SystemUpdate, c.Tag, c.Task, c.TaskReport,
-		c.Tenant, c.Update, c.User, c.WingetConfigExclusion,
+		c.Tenant, c.Update, c.User, c.WindowsUpdateInstall, c.WingetConfigExclusion,
 	} {
 		n.Use(hooks...)
 	}
@@ -424,7 +430,7 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.PhysicalDisk, c.Printer, c.Profile, c.ProfileIssue, c.RecoveryCode,
 		c.Release, c.Revocation, c.Rustdesk, c.Server, c.Sessions, c.Settings, c.Share,
 		c.Site, c.SoftwarePackage, c.SystemUpdate, c.Tag, c.Task, c.TaskReport,
-		c.Tenant, c.Update, c.User, c.WingetConfigExclusion,
+		c.Tenant, c.Update, c.User, c.WindowsUpdateInstall, c.WingetConfigExclusion,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -507,6 +513,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Update.mutate(ctx, m)
 	case *UserMutation:
 		return c.User.mutate(ctx, m)
+	case *WindowsUpdateInstallMutation:
+		return c.WindowsUpdateInstall.mutate(ctx, m)
 	case *WingetConfigExclusionMutation:
 		return c.WingetConfigExclusion.mutate(ctx, m)
 	default:
@@ -791,6 +799,22 @@ func (c *AgentClient) QueryDeployments(a *Agent) *DeploymentQuery {
 			sqlgraph.From(agent.Table, agent.FieldID, id),
 			sqlgraph.To(deployment.Table, deployment.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, agent.DeploymentsTable, agent.DeploymentsColumn),
+		)
+		fromV = sqlgraph.Neighbors(a.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryWindowsupdateinstalls queries the windowsupdateinstalls edge of a Agent.
+func (c *AgentClient) QueryWindowsupdateinstalls(a *Agent) *WindowsUpdateInstallQuery {
+	query := (&WindowsUpdateInstallClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := a.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(agent.Table, agent.FieldID, id),
+			sqlgraph.To(windowsupdateinstall.Table, windowsupdateinstall.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, agent.WindowsupdateinstallsTable, agent.WindowsupdateinstallsColumn),
 		)
 		fromV = sqlgraph.Neighbors(a.driver.Dialect(), step)
 		return fromV, nil
@@ -6667,6 +6691,155 @@ func (c *UserClient) mutate(ctx context.Context, m *UserMutation) (Value, error)
 	}
 }
 
+// WindowsUpdateInstallClient is a client for the WindowsUpdateInstall schema.
+type WindowsUpdateInstallClient struct {
+	config
+}
+
+// NewWindowsUpdateInstallClient returns a client for the WindowsUpdateInstall from the given config.
+func NewWindowsUpdateInstallClient(c config) *WindowsUpdateInstallClient {
+	return &WindowsUpdateInstallClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `windowsupdateinstall.Hooks(f(g(h())))`.
+func (c *WindowsUpdateInstallClient) Use(hooks ...Hook) {
+	c.hooks.WindowsUpdateInstall = append(c.hooks.WindowsUpdateInstall, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `windowsupdateinstall.Intercept(f(g(h())))`.
+func (c *WindowsUpdateInstallClient) Intercept(interceptors ...Interceptor) {
+	c.inters.WindowsUpdateInstall = append(c.inters.WindowsUpdateInstall, interceptors...)
+}
+
+// Create returns a builder for creating a WindowsUpdateInstall entity.
+func (c *WindowsUpdateInstallClient) Create() *WindowsUpdateInstallCreate {
+	mutation := newWindowsUpdateInstallMutation(c.config, OpCreate)
+	return &WindowsUpdateInstallCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of WindowsUpdateInstall entities.
+func (c *WindowsUpdateInstallClient) CreateBulk(builders ...*WindowsUpdateInstallCreate) *WindowsUpdateInstallCreateBulk {
+	return &WindowsUpdateInstallCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *WindowsUpdateInstallClient) MapCreateBulk(slice any, setFunc func(*WindowsUpdateInstallCreate, int)) *WindowsUpdateInstallCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &WindowsUpdateInstallCreateBulk{err: fmt.Errorf("calling to WindowsUpdateInstallClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*WindowsUpdateInstallCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &WindowsUpdateInstallCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for WindowsUpdateInstall.
+func (c *WindowsUpdateInstallClient) Update() *WindowsUpdateInstallUpdate {
+	mutation := newWindowsUpdateInstallMutation(c.config, OpUpdate)
+	return &WindowsUpdateInstallUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *WindowsUpdateInstallClient) UpdateOne(wui *WindowsUpdateInstall) *WindowsUpdateInstallUpdateOne {
+	mutation := newWindowsUpdateInstallMutation(c.config, OpUpdateOne, withWindowsUpdateInstall(wui))
+	return &WindowsUpdateInstallUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *WindowsUpdateInstallClient) UpdateOneID(id int) *WindowsUpdateInstallUpdateOne {
+	mutation := newWindowsUpdateInstallMutation(c.config, OpUpdateOne, withWindowsUpdateInstallID(id))
+	return &WindowsUpdateInstallUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for WindowsUpdateInstall.
+func (c *WindowsUpdateInstallClient) Delete() *WindowsUpdateInstallDelete {
+	mutation := newWindowsUpdateInstallMutation(c.config, OpDelete)
+	return &WindowsUpdateInstallDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *WindowsUpdateInstallClient) DeleteOne(wui *WindowsUpdateInstall) *WindowsUpdateInstallDeleteOne {
+	return c.DeleteOneID(wui.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *WindowsUpdateInstallClient) DeleteOneID(id int) *WindowsUpdateInstallDeleteOne {
+	builder := c.Delete().Where(windowsupdateinstall.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &WindowsUpdateInstallDeleteOne{builder}
+}
+
+// Query returns a query builder for WindowsUpdateInstall.
+func (c *WindowsUpdateInstallClient) Query() *WindowsUpdateInstallQuery {
+	return &WindowsUpdateInstallQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeWindowsUpdateInstall},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a WindowsUpdateInstall entity by its id.
+func (c *WindowsUpdateInstallClient) Get(ctx context.Context, id int) (*WindowsUpdateInstall, error) {
+	return c.Query().Where(windowsupdateinstall.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *WindowsUpdateInstallClient) GetX(ctx context.Context, id int) *WindowsUpdateInstall {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryOwner queries the owner edge of a WindowsUpdateInstall.
+func (c *WindowsUpdateInstallClient) QueryOwner(wui *WindowsUpdateInstall) *AgentQuery {
+	query := (&AgentClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := wui.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(windowsupdateinstall.Table, windowsupdateinstall.FieldID, id),
+			sqlgraph.To(agent.Table, agent.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, windowsupdateinstall.OwnerTable, windowsupdateinstall.OwnerColumn),
+		)
+		fromV = sqlgraph.Neighbors(wui.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *WindowsUpdateInstallClient) Hooks() []Hook {
+	return c.hooks.WindowsUpdateInstall
+}
+
+// Interceptors returns the client interceptors.
+func (c *WindowsUpdateInstallClient) Interceptors() []Interceptor {
+	return c.inters.WindowsUpdateInstall
+}
+
+func (c *WindowsUpdateInstallClient) mutate(ctx context.Context, m *WindowsUpdateInstallMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&WindowsUpdateInstallCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&WindowsUpdateInstallUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&WindowsUpdateInstallUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&WindowsUpdateInstallDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown WindowsUpdateInstall mutation op: %q", m.Op())
+	}
+}
+
 // WingetConfigExclusionClient is a client for the WingetConfigExclusion schema.
 type WingetConfigExclusionClient struct {
 	config
@@ -6824,7 +6997,7 @@ type (
 		NetworkAdapter, OperatingSystem, OrgMetadata, PhysicalDisk, Printer, Profile,
 		ProfileIssue, RecoveryCode, Release, Revocation, Rustdesk, Server, Sessions,
 		Settings, Share, Site, SoftwarePackage, SystemUpdate, Tag, Task, TaskReport,
-		Tenant, Update, User, WingetConfigExclusion []ent.Hook
+		Tenant, Update, User, WindowsUpdateInstall, WingetConfigExclusion []ent.Hook
 	}
 	inters struct {
 		Agent, Antivirus, App, Authentication, Certificate, Computer, Deployment,
@@ -6832,6 +7005,7 @@ type (
 		NetworkAdapter, OperatingSystem, OrgMetadata, PhysicalDisk, Printer, Profile,
 		ProfileIssue, RecoveryCode, Release, Revocation, Rustdesk, Server, Sessions,
 		Settings, Share, Site, SoftwarePackage, SystemUpdate, Tag, Task, TaskReport,
-		Tenant, Update, User, WingetConfigExclusion []ent.Interceptor
+		Tenant, Update, User, WindowsUpdateInstall,
+		WingetConfigExclusion []ent.Interceptor
 	}
 )

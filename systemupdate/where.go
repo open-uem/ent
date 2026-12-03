@@ -75,6 +75,11 @@ func PendingUpdates(v bool) predicate.SystemUpdate {
 	return predicate.SystemUpdate(sql.FieldEQ(FieldPendingUpdates, v))
 }
 
+// RebootRequired applies equality check predicate on the "reboot_required" field. It's identical to RebootRequiredEQ.
+func RebootRequired(v bool) predicate.SystemUpdate {
+	return predicate.SystemUpdate(sql.FieldEQ(FieldRebootRequired, v))
+}
+
 // SystemUpdateStatusEQ applies the EQ predicate on the "system_update_status" field.
 func SystemUpdateStatusEQ(v string) predicate.SystemUpdate {
 	return predicate.SystemUpdate(sql.FieldEQ(FieldSystemUpdateStatus, v))
@@ -228,6 +233,26 @@ func PendingUpdatesEQ(v bool) predicate.SystemUpdate {
 // PendingUpdatesNEQ applies the NEQ predicate on the "pending_updates" field.
 func PendingUpdatesNEQ(v bool) predicate.SystemUpdate {
 	return predicate.SystemUpdate(sql.FieldNEQ(FieldPendingUpdates, v))
+}
+
+// RebootRequiredEQ applies the EQ predicate on the "reboot_required" field.
+func RebootRequiredEQ(v bool) predicate.SystemUpdate {
+	return predicate.SystemUpdate(sql.FieldEQ(FieldRebootRequired, v))
+}
+
+// RebootRequiredNEQ applies the NEQ predicate on the "reboot_required" field.
+func RebootRequiredNEQ(v bool) predicate.SystemUpdate {
+	return predicate.SystemUpdate(sql.FieldNEQ(FieldRebootRequired, v))
+}
+
+// RebootRequiredIsNil applies the IsNil predicate on the "reboot_required" field.
+func RebootRequiredIsNil() predicate.SystemUpdate {
+	return predicate.SystemUpdate(sql.FieldIsNull(FieldRebootRequired))
+}
+
+// RebootRequiredNotNil applies the NotNil predicate on the "reboot_required" field.
+func RebootRequiredNotNil() predicate.SystemUpdate {
+	return predicate.SystemUpdate(sql.FieldNotNull(FieldRebootRequired))
 }
 
 // HasOwner applies the HasEdge predicate on the "owner" edge.

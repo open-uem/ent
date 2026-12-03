@@ -453,6 +453,18 @@ func (f UserFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error)
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UserMutation", m)
 }
 
+// The WindowsUpdateInstallFunc type is an adapter to allow the use of ordinary
+// function as WindowsUpdateInstall mutator.
+type WindowsUpdateInstallFunc func(context.Context, *ent.WindowsUpdateInstallMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f WindowsUpdateInstallFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.WindowsUpdateInstallMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WindowsUpdateInstallMutation", m)
+}
+
 // The WingetConfigExclusionFunc type is an adapter to allow the use of ordinary
 // function as WingetConfigExclusion mutator.
 type WingetConfigExclusionFunc func(context.Context, *ent.WingetConfigExclusionMutation) (ent.Value, error)

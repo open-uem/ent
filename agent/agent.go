@@ -97,6 +97,8 @@ const (
 	EdgeNetworkadapters = "networkadapters"
 	// EdgeDeployments holds the string denoting the deployments edge name in mutations.
 	EdgeDeployments = "deployments"
+	// EdgeWindowsupdateinstalls holds the string denoting the windowsupdateinstalls edge name in mutations.
+	EdgeWindowsupdateinstalls = "windowsupdateinstalls"
 	// EdgeUpdates holds the string denoting the updates edge name in mutations.
 	EdgeUpdates = "updates"
 	// EdgeTags holds the string denoting the tags edge name in mutations.
@@ -139,6 +141,8 @@ const (
 	NetworkAdapterFieldID = "id"
 	// DeploymentFieldID holds the string denoting the ID field of the Deployment.
 	DeploymentFieldID = "id"
+	// WindowsUpdateInstallFieldID holds the string denoting the ID field of the WindowsUpdateInstall.
+	WindowsUpdateInstallFieldID = "id"
 	// UpdateFieldID holds the string denoting the ID field of the Update.
 	UpdateFieldID = "id"
 	// TagFieldID holds the string denoting the ID field of the Tag.
@@ -238,6 +242,13 @@ const (
 	DeploymentsInverseTable = "deployments"
 	// DeploymentsColumn is the table column denoting the deployments relation/edge.
 	DeploymentsColumn = "agent_deployments"
+	// WindowsupdateinstallsTable is the table that holds the windowsupdateinstalls relation/edge.
+	WindowsupdateinstallsTable = "windows_update_installs"
+	// WindowsupdateinstallsInverseTable is the table name for the WindowsUpdateInstall entity.
+	// It exists in this package in order to avoid circular dependency with the "windowsupdateinstall" package.
+	WindowsupdateinstallsInverseTable = "windows_update_installs"
+	// WindowsupdateinstallsColumn is the table column denoting the windowsupdateinstalls relation/edge.
+	WindowsupdateinstallsColumn = "agent_windowsupdateinstalls"
 	// UpdatesTable is the table that holds the updates relation/edge.
 	UpdatesTable = "updates"
 	// UpdatesInverseTable is the table name for the Update entity.
@@ -767,6 +778,20 @@ func ByDeployments(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByWindowsupdateinstallsCount orders the results by windowsupdateinstalls count.
+func ByWindowsupdateinstallsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newWindowsupdateinstallsStep(), opts...)
+	}
+}
+
+// ByWindowsupdateinstalls orders the results by windowsupdateinstalls terms.
+func ByWindowsupdateinstalls(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newWindowsupdateinstallsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByUpdatesCount orders the results by updates count.
 func ByUpdatesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -967,6 +992,13 @@ func newDeploymentsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(DeploymentsInverseTable, DeploymentFieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, DeploymentsTable, DeploymentsColumn),
+	)
+}
+func newWindowsupdateinstallsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(WindowsupdateinstallsInverseTable, WindowsUpdateInstallFieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, WindowsupdateinstallsTable, WindowsupdateinstallsColumn),
 	)
 }
 func newUpdatesStep() *sqlgraph.Step {

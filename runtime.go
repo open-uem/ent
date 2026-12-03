@@ -24,11 +24,13 @@ import (
 	"github.com/open-uem/ent/settings"
 	"github.com/open-uem/ent/site"
 	"github.com/open-uem/ent/softwarepackage"
+	"github.com/open-uem/ent/systemupdate"
 	"github.com/open-uem/ent/tag"
 	"github.com/open-uem/ent/task"
 	"github.com/open-uem/ent/taskreport"
 	"github.com/open-uem/ent/tenant"
 	"github.com/open-uem/ent/user"
+	"github.com/open-uem/ent/windowsupdateinstall"
 	"github.com/open-uem/ent/wingetconfigexclusion"
 )
 
@@ -498,6 +500,12 @@ func init() {
 	softwarepackageDescID := softwarepackageFields[0].Descriptor()
 	// softwarepackage.DefaultID holds the default value on creation for the id field.
 	softwarepackage.DefaultID = softwarepackageDescID.Default.(func() uuid.UUID)
+	systemupdateFields := schema.SystemUpdate{}.Fields()
+	_ = systemupdateFields
+	// systemupdateDescRebootRequired is the schema descriptor for reboot_required field.
+	systemupdateDescRebootRequired := systemupdateFields[4].Descriptor()
+	// systemupdate.DefaultRebootRequired holds the default value on creation for the reboot_required field.
+	systemupdate.DefaultRebootRequired = systemupdateDescRebootRequired.Default.(bool)
 	tagFields := schema.Tag{}.Fields()
 	_ = tagFields
 	// tagDescTag is the schema descriptor for tag field.
@@ -836,6 +844,20 @@ func init() {
 	userDescID := userFields[0].Descriptor()
 	// user.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	user.IDValidator = userDescID.Validators[0].(func(string) error)
+	windowsupdateinstallFields := schema.WindowsUpdateInstall{}.Fields()
+	_ = windowsupdateinstallFields
+	// windowsupdateinstallDescSuccess is the schema descriptor for success field.
+	windowsupdateinstallDescSuccess := windowsupdateinstallFields[3].Descriptor()
+	// windowsupdateinstall.DefaultSuccess holds the default value on creation for the success field.
+	windowsupdateinstall.DefaultSuccess = windowsupdateinstallDescSuccess.Default.(bool)
+	// windowsupdateinstallDescRebootRequired is the schema descriptor for reboot_required field.
+	windowsupdateinstallDescRebootRequired := windowsupdateinstallFields[5].Descriptor()
+	// windowsupdateinstall.DefaultRebootRequired holds the default value on creation for the reboot_required field.
+	windowsupdateinstall.DefaultRebootRequired = windowsupdateinstallDescRebootRequired.Default.(bool)
+	// windowsupdateinstallDescInstalledAt is the schema descriptor for installed_at field.
+	windowsupdateinstallDescInstalledAt := windowsupdateinstallFields[6].Descriptor()
+	// windowsupdateinstall.DefaultInstalledAt holds the default value on creation for the installed_at field.
+	windowsupdateinstall.DefaultInstalledAt = windowsupdateinstallDescInstalledAt.Default.(func() time.Time)
 	wingetconfigexclusionFields := schema.WingetConfigExclusion{}.Fields()
 	_ = wingetconfigexclusionFields
 	// wingetconfigexclusionDescWhen is the schema descriptor for when field.

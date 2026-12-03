@@ -33,6 +33,7 @@ import (
 	"github.com/open-uem/ent/systemupdate"
 	"github.com/open-uem/ent/tag"
 	"github.com/open-uem/ent/update"
+	"github.com/open-uem/ent/windowsupdateinstall"
 	"github.com/open-uem/ent/wingetconfigexclusion"
 )
 
@@ -801,6 +802,21 @@ func (au *AgentUpdate) AddDeployments(d ...*Deployment) *AgentUpdate {
 	return au.AddDeploymentIDs(ids...)
 }
 
+// AddWindowsupdateinstallIDs adds the "windowsupdateinstalls" edge to the WindowsUpdateInstall entity by IDs.
+func (au *AgentUpdate) AddWindowsupdateinstallIDs(ids ...int) *AgentUpdate {
+	au.mutation.AddWindowsupdateinstallIDs(ids...)
+	return au
+}
+
+// AddWindowsupdateinstalls adds the "windowsupdateinstalls" edges to the WindowsUpdateInstall entity.
+func (au *AgentUpdate) AddWindowsupdateinstalls(w ...*WindowsUpdateInstall) *AgentUpdate {
+	ids := make([]int, len(w))
+	for i := range w {
+		ids[i] = w[i].ID
+	}
+	return au.AddWindowsupdateinstallIDs(ids...)
+}
+
 // AddUpdateIDs adds the "updates" edge to the Update entity by IDs.
 func (au *AgentUpdate) AddUpdateIDs(ids ...int) *AgentUpdate {
 	au.mutation.AddUpdateIDs(ids...)
@@ -1133,6 +1149,27 @@ func (au *AgentUpdate) RemoveDeployments(d ...*Deployment) *AgentUpdate {
 		ids[i] = d[i].ID
 	}
 	return au.RemoveDeploymentIDs(ids...)
+}
+
+// ClearWindowsupdateinstalls clears all "windowsupdateinstalls" edges to the WindowsUpdateInstall entity.
+func (au *AgentUpdate) ClearWindowsupdateinstalls() *AgentUpdate {
+	au.mutation.ClearWindowsupdateinstalls()
+	return au
+}
+
+// RemoveWindowsupdateinstallIDs removes the "windowsupdateinstalls" edge to WindowsUpdateInstall entities by IDs.
+func (au *AgentUpdate) RemoveWindowsupdateinstallIDs(ids ...int) *AgentUpdate {
+	au.mutation.RemoveWindowsupdateinstallIDs(ids...)
+	return au
+}
+
+// RemoveWindowsupdateinstalls removes "windowsupdateinstalls" edges to WindowsUpdateInstall entities.
+func (au *AgentUpdate) RemoveWindowsupdateinstalls(w ...*WindowsUpdateInstall) *AgentUpdate {
+	ids := make([]int, len(w))
+	for i := range w {
+		ids[i] = w[i].ID
+	}
+	return au.RemoveWindowsupdateinstallIDs(ids...)
 }
 
 // ClearUpdates clears all "updates" edges to the Update entity.
@@ -1974,6 +2011,51 @@ func (au *AgentUpdate) sqlSave(ctx context.Context) (n int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(deployment.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if au.mutation.WindowsupdateinstallsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.WindowsupdateinstallsTable,
+			Columns: []string{agent.WindowsupdateinstallsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(windowsupdateinstall.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := au.mutation.RemovedWindowsupdateinstallsIDs(); len(nodes) > 0 && !au.mutation.WindowsupdateinstallsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.WindowsupdateinstallsTable,
+			Columns: []string{agent.WindowsupdateinstallsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(windowsupdateinstall.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := au.mutation.WindowsupdateinstallsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.WindowsupdateinstallsTable,
+			Columns: []string{agent.WindowsupdateinstallsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(windowsupdateinstall.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -3172,6 +3254,21 @@ func (auo *AgentUpdateOne) AddDeployments(d ...*Deployment) *AgentUpdateOne {
 	return auo.AddDeploymentIDs(ids...)
 }
 
+// AddWindowsupdateinstallIDs adds the "windowsupdateinstalls" edge to the WindowsUpdateInstall entity by IDs.
+func (auo *AgentUpdateOne) AddWindowsupdateinstallIDs(ids ...int) *AgentUpdateOne {
+	auo.mutation.AddWindowsupdateinstallIDs(ids...)
+	return auo
+}
+
+// AddWindowsupdateinstalls adds the "windowsupdateinstalls" edges to the WindowsUpdateInstall entity.
+func (auo *AgentUpdateOne) AddWindowsupdateinstalls(w ...*WindowsUpdateInstall) *AgentUpdateOne {
+	ids := make([]int, len(w))
+	for i := range w {
+		ids[i] = w[i].ID
+	}
+	return auo.AddWindowsupdateinstallIDs(ids...)
+}
+
 // AddUpdateIDs adds the "updates" edge to the Update entity by IDs.
 func (auo *AgentUpdateOne) AddUpdateIDs(ids ...int) *AgentUpdateOne {
 	auo.mutation.AddUpdateIDs(ids...)
@@ -3504,6 +3601,27 @@ func (auo *AgentUpdateOne) RemoveDeployments(d ...*Deployment) *AgentUpdateOne {
 		ids[i] = d[i].ID
 	}
 	return auo.RemoveDeploymentIDs(ids...)
+}
+
+// ClearWindowsupdateinstalls clears all "windowsupdateinstalls" edges to the WindowsUpdateInstall entity.
+func (auo *AgentUpdateOne) ClearWindowsupdateinstalls() *AgentUpdateOne {
+	auo.mutation.ClearWindowsupdateinstalls()
+	return auo
+}
+
+// RemoveWindowsupdateinstallIDs removes the "windowsupdateinstalls" edge to WindowsUpdateInstall entities by IDs.
+func (auo *AgentUpdateOne) RemoveWindowsupdateinstallIDs(ids ...int) *AgentUpdateOne {
+	auo.mutation.RemoveWindowsupdateinstallIDs(ids...)
+	return auo
+}
+
+// RemoveWindowsupdateinstalls removes "windowsupdateinstalls" edges to WindowsUpdateInstall entities.
+func (auo *AgentUpdateOne) RemoveWindowsupdateinstalls(w ...*WindowsUpdateInstall) *AgentUpdateOne {
+	ids := make([]int, len(w))
+	for i := range w {
+		ids[i] = w[i].ID
+	}
+	return auo.RemoveWindowsupdateinstallIDs(ids...)
 }
 
 // ClearUpdates clears all "updates" edges to the Update entity.
@@ -4375,6 +4493,51 @@ func (auo *AgentUpdateOne) sqlSave(ctx context.Context) (_node *Agent, err error
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(deployment.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if auo.mutation.WindowsupdateinstallsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.WindowsupdateinstallsTable,
+			Columns: []string{agent.WindowsupdateinstallsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(windowsupdateinstall.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := auo.mutation.RemovedWindowsupdateinstallsIDs(); len(nodes) > 0 && !auo.mutation.WindowsupdateinstallsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.WindowsupdateinstallsTable,
+			Columns: []string{agent.WindowsupdateinstallsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(windowsupdateinstall.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := auo.mutation.WindowsupdateinstallsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.WindowsupdateinstallsTable,
+			Columns: []string{agent.WindowsupdateinstallsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(windowsupdateinstall.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

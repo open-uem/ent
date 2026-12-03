@@ -1973,6 +1973,29 @@ func HasDeploymentsWith(preds ...predicate.Deployment) predicate.Agent {
 	})
 }
 
+// HasWindowsupdateinstalls applies the HasEdge predicate on the "windowsupdateinstalls" edge.
+func HasWindowsupdateinstalls() predicate.Agent {
+	return predicate.Agent(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, WindowsupdateinstallsTable, WindowsupdateinstallsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasWindowsupdateinstallsWith applies the HasEdge predicate on the "windowsupdateinstalls" edge with a given conditions (other predicates).
+func HasWindowsupdateinstallsWith(preds ...predicate.WindowsUpdateInstall) predicate.Agent {
+	return predicate.Agent(func(s *sql.Selector) {
+		step := newWindowsupdateinstallsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasUpdates applies the HasEdge predicate on the "updates" edge.
 func HasUpdates() predicate.Agent {
 	return predicate.Agent(func(s *sql.Selector) {

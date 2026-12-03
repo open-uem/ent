@@ -47,6 +47,20 @@ func (suc *SystemUpdateCreate) SetPendingUpdates(b bool) *SystemUpdateCreate {
 	return suc
 }
 
+// SetRebootRequired sets the "reboot_required" field.
+func (suc *SystemUpdateCreate) SetRebootRequired(b bool) *SystemUpdateCreate {
+	suc.mutation.SetRebootRequired(b)
+	return suc
+}
+
+// SetNillableRebootRequired sets the "reboot_required" field if the given value is not nil.
+func (suc *SystemUpdateCreate) SetNillableRebootRequired(b *bool) *SystemUpdateCreate {
+	if b != nil {
+		suc.SetRebootRequired(*b)
+	}
+	return suc
+}
+
 // SetOwnerID sets the "owner" edge to the Agent entity by ID.
 func (suc *SystemUpdateCreate) SetOwnerID(id string) *SystemUpdateCreate {
 	suc.mutation.SetOwnerID(id)
@@ -65,6 +79,7 @@ func (suc *SystemUpdateCreate) Mutation() *SystemUpdateMutation {
 
 // Save creates the SystemUpdate in the database.
 func (suc *SystemUpdateCreate) Save(ctx context.Context) (*SystemUpdate, error) {
+	suc.defaults()
 	return withHooks(ctx, suc.sqlSave, suc.mutation, suc.hooks)
 }
 
@@ -87,6 +102,14 @@ func (suc *SystemUpdateCreate) Exec(ctx context.Context) error {
 func (suc *SystemUpdateCreate) ExecX(ctx context.Context) {
 	if err := suc.Exec(ctx); err != nil {
 		panic(err)
+	}
+}
+
+// defaults sets the default values of the builder before save.
+func (suc *SystemUpdateCreate) defaults() {
+	if _, ok := suc.mutation.RebootRequired(); !ok {
+		v := systemupdate.DefaultRebootRequired
+		suc.mutation.SetRebootRequired(v)
 	}
 }
 
@@ -149,6 +172,10 @@ func (suc *SystemUpdateCreate) createSpec() (*SystemUpdate, *sqlgraph.CreateSpec
 	if value, ok := suc.mutation.PendingUpdates(); ok {
 		_spec.SetField(systemupdate.FieldPendingUpdates, field.TypeBool, value)
 		_node.PendingUpdates = value
+	}
+	if value, ok := suc.mutation.RebootRequired(); ok {
+		_spec.SetField(systemupdate.FieldRebootRequired, field.TypeBool, value)
+		_node.RebootRequired = value
 	}
 	if nodes := suc.mutation.OwnerIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -267,6 +294,24 @@ func (u *SystemUpdateUpsert) UpdatePendingUpdates() *SystemUpdateUpsert {
 	return u
 }
 
+// SetRebootRequired sets the "reboot_required" field.
+func (u *SystemUpdateUpsert) SetRebootRequired(v bool) *SystemUpdateUpsert {
+	u.Set(systemupdate.FieldRebootRequired, v)
+	return u
+}
+
+// UpdateRebootRequired sets the "reboot_required" field to the value that was provided on create.
+func (u *SystemUpdateUpsert) UpdateRebootRequired() *SystemUpdateUpsert {
+	u.SetExcluded(systemupdate.FieldRebootRequired)
+	return u
+}
+
+// ClearRebootRequired clears the value of the "reboot_required" field.
+func (u *SystemUpdateUpsert) ClearRebootRequired() *SystemUpdateUpsert {
+	u.SetNull(systemupdate.FieldRebootRequired)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create.
 // Using this option is equivalent to using:
 //
@@ -363,6 +408,27 @@ func (u *SystemUpdateUpsertOne) UpdatePendingUpdates() *SystemUpdateUpsertOne {
 	})
 }
 
+// SetRebootRequired sets the "reboot_required" field.
+func (u *SystemUpdateUpsertOne) SetRebootRequired(v bool) *SystemUpdateUpsertOne {
+	return u.Update(func(s *SystemUpdateUpsert) {
+		s.SetRebootRequired(v)
+	})
+}
+
+// UpdateRebootRequired sets the "reboot_required" field to the value that was provided on create.
+func (u *SystemUpdateUpsertOne) UpdateRebootRequired() *SystemUpdateUpsertOne {
+	return u.Update(func(s *SystemUpdateUpsert) {
+		s.UpdateRebootRequired()
+	})
+}
+
+// ClearRebootRequired clears the value of the "reboot_required" field.
+func (u *SystemUpdateUpsertOne) ClearRebootRequired() *SystemUpdateUpsertOne {
+	return u.Update(func(s *SystemUpdateUpsert) {
+		s.ClearRebootRequired()
+	})
+}
+
 // Exec executes the query.
 func (u *SystemUpdateUpsertOne) Exec(ctx context.Context) error {
 	if len(u.create.conflict) == 0 {
@@ -415,6 +481,7 @@ func (sucb *SystemUpdateCreateBulk) Save(ctx context.Context) ([]*SystemUpdate, 
 	for i := range sucb.builders {
 		func(i int, root context.Context) {
 			builder := sucb.builders[i]
+			builder.defaults()
 			var mut Mutator = MutateFunc(func(ctx context.Context, m Mutation) (Value, error) {
 				mutation, ok := m.(*SystemUpdateMutation)
 				if !ok {
@@ -619,6 +686,27 @@ func (u *SystemUpdateUpsertBulk) SetPendingUpdates(v bool) *SystemUpdateUpsertBu
 func (u *SystemUpdateUpsertBulk) UpdatePendingUpdates() *SystemUpdateUpsertBulk {
 	return u.Update(func(s *SystemUpdateUpsert) {
 		s.UpdatePendingUpdates()
+	})
+}
+
+// SetRebootRequired sets the "reboot_required" field.
+func (u *SystemUpdateUpsertBulk) SetRebootRequired(v bool) *SystemUpdateUpsertBulk {
+	return u.Update(func(s *SystemUpdateUpsert) {
+		s.SetRebootRequired(v)
+	})
+}
+
+// UpdateRebootRequired sets the "reboot_required" field to the value that was provided on create.
+func (u *SystemUpdateUpsertBulk) UpdateRebootRequired() *SystemUpdateUpsertBulk {
+	return u.Update(func(s *SystemUpdateUpsert) {
+		s.UpdateRebootRequired()
+	})
+}
+
+// ClearRebootRequired clears the value of the "reboot_required" field.
+func (u *SystemUpdateUpsertBulk) ClearRebootRequired() *SystemUpdateUpsertBulk {
+	return u.Update(func(s *SystemUpdateUpsert) {
+		s.ClearRebootRequired()
 	})
 }
 

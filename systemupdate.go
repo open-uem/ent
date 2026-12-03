@@ -26,6 +26,8 @@ type SystemUpdate struct {
 	LastSearch time.Time `json:"last_search,omitempty"`
 	// PendingUpdates holds the value of the "pending_updates" field.
 	PendingUpdates bool `json:"pending_updates,omitempty"`
+	// RebootRequired holds the value of the "reboot_required" field.
+	RebootRequired bool `json:"reboot_required,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the SystemUpdateQuery when eager-loading is set.
 	Edges              SystemUpdateEdges `json:"edges"`
@@ -58,7 +60,7 @@ func (*SystemUpdate) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case systemupdate.FieldPendingUpdates:
+		case systemupdate.FieldPendingUpdates, systemupdate.FieldRebootRequired:
 			values[i] = new(sql.NullBool)
 		case systemupdate.FieldID:
 			values[i] = new(sql.NullInt64)
@@ -112,6 +114,12 @@ func (su *SystemUpdate) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field pending_updates", values[i])
 			} else if value.Valid {
 				su.PendingUpdates = value.Bool
+			}
+		case systemupdate.FieldRebootRequired:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field reboot_required", values[i])
+			} else if value.Valid {
+				su.RebootRequired = value.Bool
 			}
 		case systemupdate.ForeignKeys[0]:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -172,6 +180,9 @@ func (su *SystemUpdate) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("pending_updates=")
 	builder.WriteString(fmt.Sprintf("%v", su.PendingUpdates))
+	builder.WriteString(", ")
+	builder.WriteString("reboot_required=")
+	builder.WriteString(fmt.Sprintf("%v", su.RebootRequired))
 	builder.WriteByte(')')
 	return builder.String()
 }

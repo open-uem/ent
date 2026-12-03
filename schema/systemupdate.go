@@ -18,6 +18,7 @@ func (SystemUpdate) Fields() []ent.Field {
 		field.Time("last_install"),
 		field.Time("last_search"),
 		field.Bool("pending_updates"),
+		field.Bool("reboot_required").Optional().Default(false),
 	}
 }
 
