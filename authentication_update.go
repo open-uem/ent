@@ -248,6 +248,173 @@ func (au *AuthenticationUpdate) ClearUsePasswd() *AuthenticationUpdate {
 	return au
 }
 
+// SetLdapServer sets the "ldap_server" field.
+func (au *AuthenticationUpdate) SetLdapServer(s string) *AuthenticationUpdate {
+	au.mutation.SetLdapServer(s)
+	return au
+}
+
+// SetNillableLdapServer sets the "ldap_server" field if the given value is not nil.
+func (au *AuthenticationUpdate) SetNillableLdapServer(s *string) *AuthenticationUpdate {
+	if s != nil {
+		au.SetLdapServer(*s)
+	}
+	return au
+}
+
+// ClearLdapServer clears the value of the "ldap_server" field.
+func (au *AuthenticationUpdate) ClearLdapServer() *AuthenticationUpdate {
+	au.mutation.ClearLdapServer()
+	return au
+}
+
+// SetLdapPort sets the "ldap_port" field.
+func (au *AuthenticationUpdate) SetLdapPort(i int) *AuthenticationUpdate {
+	au.mutation.ResetLdapPort()
+	au.mutation.SetLdapPort(i)
+	return au
+}
+
+// SetNillableLdapPort sets the "ldap_port" field if the given value is not nil.
+func (au *AuthenticationUpdate) SetNillableLdapPort(i *int) *AuthenticationUpdate {
+	if i != nil {
+		au.SetLdapPort(*i)
+	}
+	return au
+}
+
+// AddLdapPort adds i to the "ldap_port" field.
+func (au *AuthenticationUpdate) AddLdapPort(i int) *AuthenticationUpdate {
+	au.mutation.AddLdapPort(i)
+	return au
+}
+
+// ClearLdapPort clears the value of the "ldap_port" field.
+func (au *AuthenticationUpdate) ClearLdapPort() *AuthenticationUpdate {
+	au.mutation.ClearLdapPort()
+	return au
+}
+
+// SetLdapUseTLS sets the "ldap_use_tls" field.
+func (au *AuthenticationUpdate) SetLdapUseTLS(b bool) *AuthenticationUpdate {
+	au.mutation.SetLdapUseTLS(b)
+	return au
+}
+
+// SetNillableLdapUseTLS sets the "ldap_use_tls" field if the given value is not nil.
+func (au *AuthenticationUpdate) SetNillableLdapUseTLS(b *bool) *AuthenticationUpdate {
+	if b != nil {
+		au.SetLdapUseTLS(*b)
+	}
+	return au
+}
+
+// ClearLdapUseTLS clears the value of the "ldap_use_tls" field.
+func (au *AuthenticationUpdate) ClearLdapUseTLS() *AuthenticationUpdate {
+	au.mutation.ClearLdapUseTLS()
+	return au
+}
+
+// SetLdapSkipVerify sets the "ldap_skip_verify" field.
+func (au *AuthenticationUpdate) SetLdapSkipVerify(b bool) *AuthenticationUpdate {
+	au.mutation.SetLdapSkipVerify(b)
+	return au
+}
+
+// SetNillableLdapSkipVerify sets the "ldap_skip_verify" field if the given value is not nil.
+func (au *AuthenticationUpdate) SetNillableLdapSkipVerify(b *bool) *AuthenticationUpdate {
+	if b != nil {
+		au.SetLdapSkipVerify(*b)
+	}
+	return au
+}
+
+// ClearLdapSkipVerify clears the value of the "ldap_skip_verify" field.
+func (au *AuthenticationUpdate) ClearLdapSkipVerify() *AuthenticationUpdate {
+	au.mutation.ClearLdapSkipVerify()
+	return au
+}
+
+// SetLdapBindDn sets the "ldap_bind_dn" field.
+func (au *AuthenticationUpdate) SetLdapBindDn(s string) *AuthenticationUpdate {
+	au.mutation.SetLdapBindDn(s)
+	return au
+}
+
+// SetNillableLdapBindDn sets the "ldap_bind_dn" field if the given value is not nil.
+func (au *AuthenticationUpdate) SetNillableLdapBindDn(s *string) *AuthenticationUpdate {
+	if s != nil {
+		au.SetLdapBindDn(*s)
+	}
+	return au
+}
+
+// ClearLdapBindDn clears the value of the "ldap_bind_dn" field.
+func (au *AuthenticationUpdate) ClearLdapBindDn() *AuthenticationUpdate {
+	au.mutation.ClearLdapBindDn()
+	return au
+}
+
+// SetLdapBindPassword sets the "ldap_bind_password" field.
+func (au *AuthenticationUpdate) SetLdapBindPassword(s string) *AuthenticationUpdate {
+	au.mutation.SetLdapBindPassword(s)
+	return au
+}
+
+// SetNillableLdapBindPassword sets the "ldap_bind_password" field if the given value is not nil.
+func (au *AuthenticationUpdate) SetNillableLdapBindPassword(s *string) *AuthenticationUpdate {
+	if s != nil {
+		au.SetLdapBindPassword(*s)
+	}
+	return au
+}
+
+// ClearLdapBindPassword clears the value of the "ldap_bind_password" field.
+func (au *AuthenticationUpdate) ClearLdapBindPassword() *AuthenticationUpdate {
+	au.mutation.ClearLdapBindPassword()
+	return au
+}
+
+// SetLdapBaseDn sets the "ldap_base_dn" field.
+func (au *AuthenticationUpdate) SetLdapBaseDn(s string) *AuthenticationUpdate {
+	au.mutation.SetLdapBaseDn(s)
+	return au
+}
+
+// SetNillableLdapBaseDn sets the "ldap_base_dn" field if the given value is not nil.
+func (au *AuthenticationUpdate) SetNillableLdapBaseDn(s *string) *AuthenticationUpdate {
+	if s != nil {
+		au.SetLdapBaseDn(*s)
+	}
+	return au
+}
+
+// ClearLdapBaseDn clears the value of the "ldap_base_dn" field.
+func (au *AuthenticationUpdate) ClearLdapBaseDn() *AuthenticationUpdate {
+	au.mutation.ClearLdapBaseDn()
+	return au
+}
+
+// SetLdapUserFilter sets the "ldap_user_filter" field.
+func (au *AuthenticationUpdate) SetLdapUserFilter(s string) *AuthenticationUpdate {
+	au.mutation.SetLdapUserFilter(s)
+	return au
+}
+
+// SetNillableLdapUserFilter sets the "ldap_user_filter" field if the given value is not nil.
+func (au *AuthenticationUpdate) SetNillableLdapUserFilter(s *string) *AuthenticationUpdate {
+	if s != nil {
+		au.SetLdapUserFilter(*s)
+	}
+	return au
+}
+
+// ClearLdapUserFilter clears the value of the "ldap_user_filter" field.
+func (au *AuthenticationUpdate) ClearLdapUserFilter() *AuthenticationUpdate {
+	au.mutation.ClearLdapUserFilter()
+	return au
+}
+
 // Mutation returns the AuthenticationMutation object of the builder.
 func (au *AuthenticationUpdate) Mutation() *AuthenticationMutation {
 	return au.mutation
@@ -360,6 +527,57 @@ func (au *AuthenticationUpdate) sqlSave(ctx context.Context) (n int, err error) 
 	}
 	if au.mutation.UsePasswdCleared() {
 		_spec.ClearField(authentication.FieldUsePasswd, field.TypeBool)
+	}
+	if value, ok := au.mutation.LdapServer(); ok {
+		_spec.SetField(authentication.FieldLdapServer, field.TypeString, value)
+	}
+	if au.mutation.LdapServerCleared() {
+		_spec.ClearField(authentication.FieldLdapServer, field.TypeString)
+	}
+	if value, ok := au.mutation.LdapPort(); ok {
+		_spec.SetField(authentication.FieldLdapPort, field.TypeInt, value)
+	}
+	if value, ok := au.mutation.AddedLdapPort(); ok {
+		_spec.AddField(authentication.FieldLdapPort, field.TypeInt, value)
+	}
+	if au.mutation.LdapPortCleared() {
+		_spec.ClearField(authentication.FieldLdapPort, field.TypeInt)
+	}
+	if value, ok := au.mutation.LdapUseTLS(); ok {
+		_spec.SetField(authentication.FieldLdapUseTLS, field.TypeBool, value)
+	}
+	if au.mutation.LdapUseTLSCleared() {
+		_spec.ClearField(authentication.FieldLdapUseTLS, field.TypeBool)
+	}
+	if value, ok := au.mutation.LdapSkipVerify(); ok {
+		_spec.SetField(authentication.FieldLdapSkipVerify, field.TypeBool, value)
+	}
+	if au.mutation.LdapSkipVerifyCleared() {
+		_spec.ClearField(authentication.FieldLdapSkipVerify, field.TypeBool)
+	}
+	if value, ok := au.mutation.LdapBindDn(); ok {
+		_spec.SetField(authentication.FieldLdapBindDn, field.TypeString, value)
+	}
+	if au.mutation.LdapBindDnCleared() {
+		_spec.ClearField(authentication.FieldLdapBindDn, field.TypeString)
+	}
+	if value, ok := au.mutation.LdapBindPassword(); ok {
+		_spec.SetField(authentication.FieldLdapBindPassword, field.TypeString, value)
+	}
+	if au.mutation.LdapBindPasswordCleared() {
+		_spec.ClearField(authentication.FieldLdapBindPassword, field.TypeString)
+	}
+	if value, ok := au.mutation.LdapBaseDn(); ok {
+		_spec.SetField(authentication.FieldLdapBaseDn, field.TypeString, value)
+	}
+	if au.mutation.LdapBaseDnCleared() {
+		_spec.ClearField(authentication.FieldLdapBaseDn, field.TypeString)
+	}
+	if value, ok := au.mutation.LdapUserFilter(); ok {
+		_spec.SetField(authentication.FieldLdapUserFilter, field.TypeString, value)
+	}
+	if au.mutation.LdapUserFilterCleared() {
+		_spec.ClearField(authentication.FieldLdapUserFilter, field.TypeString)
 	}
 	_spec.AddModifiers(au.modifiers...)
 	if n, err = sqlgraph.UpdateNodes(ctx, au.driver, _spec); err != nil {
@@ -603,6 +821,173 @@ func (auo *AuthenticationUpdateOne) ClearUsePasswd() *AuthenticationUpdateOne {
 	return auo
 }
 
+// SetLdapServer sets the "ldap_server" field.
+func (auo *AuthenticationUpdateOne) SetLdapServer(s string) *AuthenticationUpdateOne {
+	auo.mutation.SetLdapServer(s)
+	return auo
+}
+
+// SetNillableLdapServer sets the "ldap_server" field if the given value is not nil.
+func (auo *AuthenticationUpdateOne) SetNillableLdapServer(s *string) *AuthenticationUpdateOne {
+	if s != nil {
+		auo.SetLdapServer(*s)
+	}
+	return auo
+}
+
+// ClearLdapServer clears the value of the "ldap_server" field.
+func (auo *AuthenticationUpdateOne) ClearLdapServer() *AuthenticationUpdateOne {
+	auo.mutation.ClearLdapServer()
+	return auo
+}
+
+// SetLdapPort sets the "ldap_port" field.
+func (auo *AuthenticationUpdateOne) SetLdapPort(i int) *AuthenticationUpdateOne {
+	auo.mutation.ResetLdapPort()
+	auo.mutation.SetLdapPort(i)
+	return auo
+}
+
+// SetNillableLdapPort sets the "ldap_port" field if the given value is not nil.
+func (auo *AuthenticationUpdateOne) SetNillableLdapPort(i *int) *AuthenticationUpdateOne {
+	if i != nil {
+		auo.SetLdapPort(*i)
+	}
+	return auo
+}
+
+// AddLdapPort adds i to the "ldap_port" field.
+func (auo *AuthenticationUpdateOne) AddLdapPort(i int) *AuthenticationUpdateOne {
+	auo.mutation.AddLdapPort(i)
+	return auo
+}
+
+// ClearLdapPort clears the value of the "ldap_port" field.
+func (auo *AuthenticationUpdateOne) ClearLdapPort() *AuthenticationUpdateOne {
+	auo.mutation.ClearLdapPort()
+	return auo
+}
+
+// SetLdapUseTLS sets the "ldap_use_tls" field.
+func (auo *AuthenticationUpdateOne) SetLdapUseTLS(b bool) *AuthenticationUpdateOne {
+	auo.mutation.SetLdapUseTLS(b)
+	return auo
+}
+
+// SetNillableLdapUseTLS sets the "ldap_use_tls" field if the given value is not nil.
+func (auo *AuthenticationUpdateOne) SetNillableLdapUseTLS(b *bool) *AuthenticationUpdateOne {
+	if b != nil {
+		auo.SetLdapUseTLS(*b)
+	}
+	return auo
+}
+
+// ClearLdapUseTLS clears the value of the "ldap_use_tls" field.
+func (auo *AuthenticationUpdateOne) ClearLdapUseTLS() *AuthenticationUpdateOne {
+	auo.mutation.ClearLdapUseTLS()
+	return auo
+}
+
+// SetLdapSkipVerify sets the "ldap_skip_verify" field.
+func (auo *AuthenticationUpdateOne) SetLdapSkipVerify(b bool) *AuthenticationUpdateOne {
+	auo.mutation.SetLdapSkipVerify(b)
+	return auo
+}
+
+// SetNillableLdapSkipVerify sets the "ldap_skip_verify" field if the given value is not nil.
+func (auo *AuthenticationUpdateOne) SetNillableLdapSkipVerify(b *bool) *AuthenticationUpdateOne {
+	if b != nil {
+		auo.SetLdapSkipVerify(*b)
+	}
+	return auo
+}
+
+// ClearLdapSkipVerify clears the value of the "ldap_skip_verify" field.
+func (auo *AuthenticationUpdateOne) ClearLdapSkipVerify() *AuthenticationUpdateOne {
+	auo.mutation.ClearLdapSkipVerify()
+	return auo
+}
+
+// SetLdapBindDn sets the "ldap_bind_dn" field.
+func (auo *AuthenticationUpdateOne) SetLdapBindDn(s string) *AuthenticationUpdateOne {
+	auo.mutation.SetLdapBindDn(s)
+	return auo
+}
+
+// SetNillableLdapBindDn sets the "ldap_bind_dn" field if the given value is not nil.
+func (auo *AuthenticationUpdateOne) SetNillableLdapBindDn(s *string) *AuthenticationUpdateOne {
+	if s != nil {
+		auo.SetLdapBindDn(*s)
+	}
+	return auo
+}
+
+// ClearLdapBindDn clears the value of the "ldap_bind_dn" field.
+func (auo *AuthenticationUpdateOne) ClearLdapBindDn() *AuthenticationUpdateOne {
+	auo.mutation.ClearLdapBindDn()
+	return auo
+}
+
+// SetLdapBindPassword sets the "ldap_bind_password" field.
+func (auo *AuthenticationUpdateOne) SetLdapBindPassword(s string) *AuthenticationUpdateOne {
+	auo.mutation.SetLdapBindPassword(s)
+	return auo
+}
+
+// SetNillableLdapBindPassword sets the "ldap_bind_password" field if the given value is not nil.
+func (auo *AuthenticationUpdateOne) SetNillableLdapBindPassword(s *string) *AuthenticationUpdateOne {
+	if s != nil {
+		auo.SetLdapBindPassword(*s)
+	}
+	return auo
+}
+
+// ClearLdapBindPassword clears the value of the "ldap_bind_password" field.
+func (auo *AuthenticationUpdateOne) ClearLdapBindPassword() *AuthenticationUpdateOne {
+	auo.mutation.ClearLdapBindPassword()
+	return auo
+}
+
+// SetLdapBaseDn sets the "ldap_base_dn" field.
+func (auo *AuthenticationUpdateOne) SetLdapBaseDn(s string) *AuthenticationUpdateOne {
+	auo.mutation.SetLdapBaseDn(s)
+	return auo
+}
+
+// SetNillableLdapBaseDn sets the "ldap_base_dn" field if the given value is not nil.
+func (auo *AuthenticationUpdateOne) SetNillableLdapBaseDn(s *string) *AuthenticationUpdateOne {
+	if s != nil {
+		auo.SetLdapBaseDn(*s)
+	}
+	return auo
+}
+
+// ClearLdapBaseDn clears the value of the "ldap_base_dn" field.
+func (auo *AuthenticationUpdateOne) ClearLdapBaseDn() *AuthenticationUpdateOne {
+	auo.mutation.ClearLdapBaseDn()
+	return auo
+}
+
+// SetLdapUserFilter sets the "ldap_user_filter" field.
+func (auo *AuthenticationUpdateOne) SetLdapUserFilter(s string) *AuthenticationUpdateOne {
+	auo.mutation.SetLdapUserFilter(s)
+	return auo
+}
+
+// SetNillableLdapUserFilter sets the "ldap_user_filter" field if the given value is not nil.
+func (auo *AuthenticationUpdateOne) SetNillableLdapUserFilter(s *string) *AuthenticationUpdateOne {
+	if s != nil {
+		auo.SetLdapUserFilter(*s)
+	}
+	return auo
+}
+
+// ClearLdapUserFilter clears the value of the "ldap_user_filter" field.
+func (auo *AuthenticationUpdateOne) ClearLdapUserFilter() *AuthenticationUpdateOne {
+	auo.mutation.ClearLdapUserFilter()
+	return auo
+}
+
 // Mutation returns the AuthenticationMutation object of the builder.
 func (auo *AuthenticationUpdateOne) Mutation() *AuthenticationMutation {
 	return auo.mutation
@@ -745,6 +1130,57 @@ func (auo *AuthenticationUpdateOne) sqlSave(ctx context.Context) (_node *Authent
 	}
 	if auo.mutation.UsePasswdCleared() {
 		_spec.ClearField(authentication.FieldUsePasswd, field.TypeBool)
+	}
+	if value, ok := auo.mutation.LdapServer(); ok {
+		_spec.SetField(authentication.FieldLdapServer, field.TypeString, value)
+	}
+	if auo.mutation.LdapServerCleared() {
+		_spec.ClearField(authentication.FieldLdapServer, field.TypeString)
+	}
+	if value, ok := auo.mutation.LdapPort(); ok {
+		_spec.SetField(authentication.FieldLdapPort, field.TypeInt, value)
+	}
+	if value, ok := auo.mutation.AddedLdapPort(); ok {
+		_spec.AddField(authentication.FieldLdapPort, field.TypeInt, value)
+	}
+	if auo.mutation.LdapPortCleared() {
+		_spec.ClearField(authentication.FieldLdapPort, field.TypeInt)
+	}
+	if value, ok := auo.mutation.LdapUseTLS(); ok {
+		_spec.SetField(authentication.FieldLdapUseTLS, field.TypeBool, value)
+	}
+	if auo.mutation.LdapUseTLSCleared() {
+		_spec.ClearField(authentication.FieldLdapUseTLS, field.TypeBool)
+	}
+	if value, ok := auo.mutation.LdapSkipVerify(); ok {
+		_spec.SetField(authentication.FieldLdapSkipVerify, field.TypeBool, value)
+	}
+	if auo.mutation.LdapSkipVerifyCleared() {
+		_spec.ClearField(authentication.FieldLdapSkipVerify, field.TypeBool)
+	}
+	if value, ok := auo.mutation.LdapBindDn(); ok {
+		_spec.SetField(authentication.FieldLdapBindDn, field.TypeString, value)
+	}
+	if auo.mutation.LdapBindDnCleared() {
+		_spec.ClearField(authentication.FieldLdapBindDn, field.TypeString)
+	}
+	if value, ok := auo.mutation.LdapBindPassword(); ok {
+		_spec.SetField(authentication.FieldLdapBindPassword, field.TypeString, value)
+	}
+	if auo.mutation.LdapBindPasswordCleared() {
+		_spec.ClearField(authentication.FieldLdapBindPassword, field.TypeString)
+	}
+	if value, ok := auo.mutation.LdapBaseDn(); ok {
+		_spec.SetField(authentication.FieldLdapBaseDn, field.TypeString, value)
+	}
+	if auo.mutation.LdapBaseDnCleared() {
+		_spec.ClearField(authentication.FieldLdapBaseDn, field.TypeString)
+	}
+	if value, ok := auo.mutation.LdapUserFilter(); ok {
+		_spec.SetField(authentication.FieldLdapUserFilter, field.TypeString, value)
+	}
+	if auo.mutation.LdapUserFilterCleared() {
+		_spec.ClearField(authentication.FieldLdapUserFilter, field.TypeString)
 	}
 	_spec.AddModifiers(auo.modifiers...)
 	_node = &Authentication{config: auo.config}

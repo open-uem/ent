@@ -33,6 +33,22 @@ const (
 	FieldOIDCAutoApprove = "oidc_auto_approve"
 	// FieldUsePasswd holds the string denoting the use_passwd field in the database.
 	FieldUsePasswd = "use_passwd"
+	// FieldLdapServer holds the string denoting the ldap_server field in the database.
+	FieldLdapServer = "ldap_server"
+	// FieldLdapPort holds the string denoting the ldap_port field in the database.
+	FieldLdapPort = "ldap_port"
+	// FieldLdapUseTLS holds the string denoting the ldap_use_tls field in the database.
+	FieldLdapUseTLS = "ldap_use_tls"
+	// FieldLdapSkipVerify holds the string denoting the ldap_skip_verify field in the database.
+	FieldLdapSkipVerify = "ldap_skip_verify"
+	// FieldLdapBindDn holds the string denoting the ldap_bind_dn field in the database.
+	FieldLdapBindDn = "ldap_bind_dn"
+	// FieldLdapBindPassword holds the string denoting the ldap_bind_password field in the database.
+	FieldLdapBindPassword = "ldap_bind_password"
+	// FieldLdapBaseDn holds the string denoting the ldap_base_dn field in the database.
+	FieldLdapBaseDn = "ldap_base_dn"
+	// FieldLdapUserFilter holds the string denoting the ldap_user_filter field in the database.
+	FieldLdapUserFilter = "ldap_user_filter"
 	// Table holds the table name of the authentication in the database.
 	Table = "authentications"
 )
@@ -51,6 +67,14 @@ var Columns = []string{
 	FieldOIDCAutoCreateAccount,
 	FieldOIDCAutoApprove,
 	FieldUsePasswd,
+	FieldLdapServer,
+	FieldLdapPort,
+	FieldLdapUseTLS,
+	FieldLdapSkipVerify,
+	FieldLdapBindDn,
+	FieldLdapBindPassword,
+	FieldLdapBaseDn,
+	FieldLdapUserFilter,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -86,6 +110,22 @@ var (
 	DefaultOIDCAutoApprove bool
 	// DefaultUsePasswd holds the default value on creation for the "use_passwd" field.
 	DefaultUsePasswd bool
+	// DefaultLdapServer holds the default value on creation for the "ldap_server" field.
+	DefaultLdapServer string
+	// DefaultLdapPort holds the default value on creation for the "ldap_port" field.
+	DefaultLdapPort int
+	// DefaultLdapUseTLS holds the default value on creation for the "ldap_use_tls" field.
+	DefaultLdapUseTLS bool
+	// DefaultLdapSkipVerify holds the default value on creation for the "ldap_skip_verify" field.
+	DefaultLdapSkipVerify bool
+	// DefaultLdapBindDn holds the default value on creation for the "ldap_bind_dn" field.
+	DefaultLdapBindDn string
+	// DefaultLdapBindPassword holds the default value on creation for the "ldap_bind_password" field.
+	DefaultLdapBindPassword string
+	// DefaultLdapBaseDn holds the default value on creation for the "ldap_base_dn" field.
+	DefaultLdapBaseDn string
+	// DefaultLdapUserFilter holds the default value on creation for the "ldap_user_filter" field.
+	DefaultLdapUserFilter string
 )
 
 // OrderOption defines the ordering options for the Authentication queries.
@@ -149,4 +189,44 @@ func ByOIDCAutoApprove(opts ...sql.OrderTermOption) OrderOption {
 // ByUsePasswd orders the results by the use_passwd field.
 func ByUsePasswd(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUsePasswd, opts...).ToFunc()
+}
+
+// ByLdapServer orders the results by the ldap_server field.
+func ByLdapServer(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLdapServer, opts...).ToFunc()
+}
+
+// ByLdapPort orders the results by the ldap_port field.
+func ByLdapPort(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLdapPort, opts...).ToFunc()
+}
+
+// ByLdapUseTLS orders the results by the ldap_use_tls field.
+func ByLdapUseTLS(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLdapUseTLS, opts...).ToFunc()
+}
+
+// ByLdapSkipVerify orders the results by the ldap_skip_verify field.
+func ByLdapSkipVerify(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLdapSkipVerify, opts...).ToFunc()
+}
+
+// ByLdapBindDn orders the results by the ldap_bind_dn field.
+func ByLdapBindDn(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLdapBindDn, opts...).ToFunc()
+}
+
+// ByLdapBindPassword orders the results by the ldap_bind_password field.
+func ByLdapBindPassword(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLdapBindPassword, opts...).ToFunc()
+}
+
+// ByLdapBaseDn orders the results by the ldap_base_dn field.
+func ByLdapBaseDn(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLdapBaseDn, opts...).ToFunc()
+}
+
+// ByLdapUserFilter orders the results by the ldap_user_filter field.
+func ByLdapUserFilter(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLdapUserFilter, opts...).ToFunc()
 }

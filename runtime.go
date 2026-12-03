@@ -184,6 +184,38 @@ func init() {
 	authenticationDescUsePasswd := authenticationFields[10].Descriptor()
 	// authentication.DefaultUsePasswd holds the default value on creation for the use_passwd field.
 	authentication.DefaultUsePasswd = authenticationDescUsePasswd.Default.(bool)
+	// authenticationDescLdapServer is the schema descriptor for ldap_server field.
+	authenticationDescLdapServer := authenticationFields[11].Descriptor()
+	// authentication.DefaultLdapServer holds the default value on creation for the ldap_server field.
+	authentication.DefaultLdapServer = authenticationDescLdapServer.Default.(string)
+	// authenticationDescLdapPort is the schema descriptor for ldap_port field.
+	authenticationDescLdapPort := authenticationFields[12].Descriptor()
+	// authentication.DefaultLdapPort holds the default value on creation for the ldap_port field.
+	authentication.DefaultLdapPort = authenticationDescLdapPort.Default.(int)
+	// authenticationDescLdapUseTLS is the schema descriptor for ldap_use_tls field.
+	authenticationDescLdapUseTLS := authenticationFields[13].Descriptor()
+	// authentication.DefaultLdapUseTLS holds the default value on creation for the ldap_use_tls field.
+	authentication.DefaultLdapUseTLS = authenticationDescLdapUseTLS.Default.(bool)
+	// authenticationDescLdapSkipVerify is the schema descriptor for ldap_skip_verify field.
+	authenticationDescLdapSkipVerify := authenticationFields[14].Descriptor()
+	// authentication.DefaultLdapSkipVerify holds the default value on creation for the ldap_skip_verify field.
+	authentication.DefaultLdapSkipVerify = authenticationDescLdapSkipVerify.Default.(bool)
+	// authenticationDescLdapBindDn is the schema descriptor for ldap_bind_dn field.
+	authenticationDescLdapBindDn := authenticationFields[15].Descriptor()
+	// authentication.DefaultLdapBindDn holds the default value on creation for the ldap_bind_dn field.
+	authentication.DefaultLdapBindDn = authenticationDescLdapBindDn.Default.(string)
+	// authenticationDescLdapBindPassword is the schema descriptor for ldap_bind_password field.
+	authenticationDescLdapBindPassword := authenticationFields[16].Descriptor()
+	// authentication.DefaultLdapBindPassword holds the default value on creation for the ldap_bind_password field.
+	authentication.DefaultLdapBindPassword = authenticationDescLdapBindPassword.Default.(string)
+	// authenticationDescLdapBaseDn is the schema descriptor for ldap_base_dn field.
+	authenticationDescLdapBaseDn := authenticationFields[17].Descriptor()
+	// authentication.DefaultLdapBaseDn holds the default value on creation for the ldap_base_dn field.
+	authentication.DefaultLdapBaseDn = authenticationDescLdapBaseDn.Default.(string)
+	// authenticationDescLdapUserFilter is the schema descriptor for ldap_user_filter field.
+	authenticationDescLdapUserFilter := authenticationFields[18].Descriptor()
+	// authentication.DefaultLdapUserFilter holds the default value on creation for the ldap_user_filter field.
+	authentication.DefaultLdapUserFilter = authenticationDescLdapUserFilter.Default.(string)
 	deploymentFields := schema.Deployment{}.Fields()
 	_ = deploymentFields
 	// deploymentDescInstalled is the schema descriptor for installed field.

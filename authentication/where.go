@@ -107,6 +107,46 @@ func UsePasswd(v bool) predicate.Authentication {
 	return predicate.Authentication(sql.FieldEQ(FieldUsePasswd, v))
 }
 
+// LdapServer applies equality check predicate on the "ldap_server" field. It's identical to LdapServerEQ.
+func LdapServer(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldEQ(FieldLdapServer, v))
+}
+
+// LdapPort applies equality check predicate on the "ldap_port" field. It's identical to LdapPortEQ.
+func LdapPort(v int) predicate.Authentication {
+	return predicate.Authentication(sql.FieldEQ(FieldLdapPort, v))
+}
+
+// LdapUseTLS applies equality check predicate on the "ldap_use_tls" field. It's identical to LdapUseTLSEQ.
+func LdapUseTLS(v bool) predicate.Authentication {
+	return predicate.Authentication(sql.FieldEQ(FieldLdapUseTLS, v))
+}
+
+// LdapSkipVerify applies equality check predicate on the "ldap_skip_verify" field. It's identical to LdapSkipVerifyEQ.
+func LdapSkipVerify(v bool) predicate.Authentication {
+	return predicate.Authentication(sql.FieldEQ(FieldLdapSkipVerify, v))
+}
+
+// LdapBindDn applies equality check predicate on the "ldap_bind_dn" field. It's identical to LdapBindDnEQ.
+func LdapBindDn(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldEQ(FieldLdapBindDn, v))
+}
+
+// LdapBindPassword applies equality check predicate on the "ldap_bind_password" field. It's identical to LdapBindPasswordEQ.
+func LdapBindPassword(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldEQ(FieldLdapBindPassword, v))
+}
+
+// LdapBaseDn applies equality check predicate on the "ldap_base_dn" field. It's identical to LdapBaseDnEQ.
+func LdapBaseDn(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldEQ(FieldLdapBaseDn, v))
+}
+
+// LdapUserFilter applies equality check predicate on the "ldap_user_filter" field. It's identical to LdapUserFilterEQ.
+func LdapUserFilter(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldEQ(FieldLdapUserFilter, v))
+}
+
 // UseCertificatesEQ applies the EQ predicate on the "use_certificates" field.
 func UseCertificatesEQ(v bool) predicate.Authentication {
 	return predicate.Authentication(sql.FieldEQ(FieldUseCertificates, v))
@@ -600,6 +640,471 @@ func UsePasswdIsNil() predicate.Authentication {
 // UsePasswdNotNil applies the NotNil predicate on the "use_passwd" field.
 func UsePasswdNotNil() predicate.Authentication {
 	return predicate.Authentication(sql.FieldNotNull(FieldUsePasswd))
+}
+
+// LdapServerEQ applies the EQ predicate on the "ldap_server" field.
+func LdapServerEQ(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldEQ(FieldLdapServer, v))
+}
+
+// LdapServerNEQ applies the NEQ predicate on the "ldap_server" field.
+func LdapServerNEQ(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldNEQ(FieldLdapServer, v))
+}
+
+// LdapServerIn applies the In predicate on the "ldap_server" field.
+func LdapServerIn(vs ...string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldIn(FieldLdapServer, vs...))
+}
+
+// LdapServerNotIn applies the NotIn predicate on the "ldap_server" field.
+func LdapServerNotIn(vs ...string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldNotIn(FieldLdapServer, vs...))
+}
+
+// LdapServerGT applies the GT predicate on the "ldap_server" field.
+func LdapServerGT(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldGT(FieldLdapServer, v))
+}
+
+// LdapServerGTE applies the GTE predicate on the "ldap_server" field.
+func LdapServerGTE(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldGTE(FieldLdapServer, v))
+}
+
+// LdapServerLT applies the LT predicate on the "ldap_server" field.
+func LdapServerLT(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldLT(FieldLdapServer, v))
+}
+
+// LdapServerLTE applies the LTE predicate on the "ldap_server" field.
+func LdapServerLTE(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldLTE(FieldLdapServer, v))
+}
+
+// LdapServerContains applies the Contains predicate on the "ldap_server" field.
+func LdapServerContains(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldContains(FieldLdapServer, v))
+}
+
+// LdapServerHasPrefix applies the HasPrefix predicate on the "ldap_server" field.
+func LdapServerHasPrefix(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldHasPrefix(FieldLdapServer, v))
+}
+
+// LdapServerHasSuffix applies the HasSuffix predicate on the "ldap_server" field.
+func LdapServerHasSuffix(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldHasSuffix(FieldLdapServer, v))
+}
+
+// LdapServerIsNil applies the IsNil predicate on the "ldap_server" field.
+func LdapServerIsNil() predicate.Authentication {
+	return predicate.Authentication(sql.FieldIsNull(FieldLdapServer))
+}
+
+// LdapServerNotNil applies the NotNil predicate on the "ldap_server" field.
+func LdapServerNotNil() predicate.Authentication {
+	return predicate.Authentication(sql.FieldNotNull(FieldLdapServer))
+}
+
+// LdapServerEqualFold applies the EqualFold predicate on the "ldap_server" field.
+func LdapServerEqualFold(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldEqualFold(FieldLdapServer, v))
+}
+
+// LdapServerContainsFold applies the ContainsFold predicate on the "ldap_server" field.
+func LdapServerContainsFold(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldContainsFold(FieldLdapServer, v))
+}
+
+// LdapPortEQ applies the EQ predicate on the "ldap_port" field.
+func LdapPortEQ(v int) predicate.Authentication {
+	return predicate.Authentication(sql.FieldEQ(FieldLdapPort, v))
+}
+
+// LdapPortNEQ applies the NEQ predicate on the "ldap_port" field.
+func LdapPortNEQ(v int) predicate.Authentication {
+	return predicate.Authentication(sql.FieldNEQ(FieldLdapPort, v))
+}
+
+// LdapPortIn applies the In predicate on the "ldap_port" field.
+func LdapPortIn(vs ...int) predicate.Authentication {
+	return predicate.Authentication(sql.FieldIn(FieldLdapPort, vs...))
+}
+
+// LdapPortNotIn applies the NotIn predicate on the "ldap_port" field.
+func LdapPortNotIn(vs ...int) predicate.Authentication {
+	return predicate.Authentication(sql.FieldNotIn(FieldLdapPort, vs...))
+}
+
+// LdapPortGT applies the GT predicate on the "ldap_port" field.
+func LdapPortGT(v int) predicate.Authentication {
+	return predicate.Authentication(sql.FieldGT(FieldLdapPort, v))
+}
+
+// LdapPortGTE applies the GTE predicate on the "ldap_port" field.
+func LdapPortGTE(v int) predicate.Authentication {
+	return predicate.Authentication(sql.FieldGTE(FieldLdapPort, v))
+}
+
+// LdapPortLT applies the LT predicate on the "ldap_port" field.
+func LdapPortLT(v int) predicate.Authentication {
+	return predicate.Authentication(sql.FieldLT(FieldLdapPort, v))
+}
+
+// LdapPortLTE applies the LTE predicate on the "ldap_port" field.
+func LdapPortLTE(v int) predicate.Authentication {
+	return predicate.Authentication(sql.FieldLTE(FieldLdapPort, v))
+}
+
+// LdapPortIsNil applies the IsNil predicate on the "ldap_port" field.
+func LdapPortIsNil() predicate.Authentication {
+	return predicate.Authentication(sql.FieldIsNull(FieldLdapPort))
+}
+
+// LdapPortNotNil applies the NotNil predicate on the "ldap_port" field.
+func LdapPortNotNil() predicate.Authentication {
+	return predicate.Authentication(sql.FieldNotNull(FieldLdapPort))
+}
+
+// LdapUseTLSEQ applies the EQ predicate on the "ldap_use_tls" field.
+func LdapUseTLSEQ(v bool) predicate.Authentication {
+	return predicate.Authentication(sql.FieldEQ(FieldLdapUseTLS, v))
+}
+
+// LdapUseTLSNEQ applies the NEQ predicate on the "ldap_use_tls" field.
+func LdapUseTLSNEQ(v bool) predicate.Authentication {
+	return predicate.Authentication(sql.FieldNEQ(FieldLdapUseTLS, v))
+}
+
+// LdapUseTLSIsNil applies the IsNil predicate on the "ldap_use_tls" field.
+func LdapUseTLSIsNil() predicate.Authentication {
+	return predicate.Authentication(sql.FieldIsNull(FieldLdapUseTLS))
+}
+
+// LdapUseTLSNotNil applies the NotNil predicate on the "ldap_use_tls" field.
+func LdapUseTLSNotNil() predicate.Authentication {
+	return predicate.Authentication(sql.FieldNotNull(FieldLdapUseTLS))
+}
+
+// LdapSkipVerifyEQ applies the EQ predicate on the "ldap_skip_verify" field.
+func LdapSkipVerifyEQ(v bool) predicate.Authentication {
+	return predicate.Authentication(sql.FieldEQ(FieldLdapSkipVerify, v))
+}
+
+// LdapSkipVerifyNEQ applies the NEQ predicate on the "ldap_skip_verify" field.
+func LdapSkipVerifyNEQ(v bool) predicate.Authentication {
+	return predicate.Authentication(sql.FieldNEQ(FieldLdapSkipVerify, v))
+}
+
+// LdapSkipVerifyIsNil applies the IsNil predicate on the "ldap_skip_verify" field.
+func LdapSkipVerifyIsNil() predicate.Authentication {
+	return predicate.Authentication(sql.FieldIsNull(FieldLdapSkipVerify))
+}
+
+// LdapSkipVerifyNotNil applies the NotNil predicate on the "ldap_skip_verify" field.
+func LdapSkipVerifyNotNil() predicate.Authentication {
+	return predicate.Authentication(sql.FieldNotNull(FieldLdapSkipVerify))
+}
+
+// LdapBindDnEQ applies the EQ predicate on the "ldap_bind_dn" field.
+func LdapBindDnEQ(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldEQ(FieldLdapBindDn, v))
+}
+
+// LdapBindDnNEQ applies the NEQ predicate on the "ldap_bind_dn" field.
+func LdapBindDnNEQ(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldNEQ(FieldLdapBindDn, v))
+}
+
+// LdapBindDnIn applies the In predicate on the "ldap_bind_dn" field.
+func LdapBindDnIn(vs ...string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldIn(FieldLdapBindDn, vs...))
+}
+
+// LdapBindDnNotIn applies the NotIn predicate on the "ldap_bind_dn" field.
+func LdapBindDnNotIn(vs ...string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldNotIn(FieldLdapBindDn, vs...))
+}
+
+// LdapBindDnGT applies the GT predicate on the "ldap_bind_dn" field.
+func LdapBindDnGT(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldGT(FieldLdapBindDn, v))
+}
+
+// LdapBindDnGTE applies the GTE predicate on the "ldap_bind_dn" field.
+func LdapBindDnGTE(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldGTE(FieldLdapBindDn, v))
+}
+
+// LdapBindDnLT applies the LT predicate on the "ldap_bind_dn" field.
+func LdapBindDnLT(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldLT(FieldLdapBindDn, v))
+}
+
+// LdapBindDnLTE applies the LTE predicate on the "ldap_bind_dn" field.
+func LdapBindDnLTE(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldLTE(FieldLdapBindDn, v))
+}
+
+// LdapBindDnContains applies the Contains predicate on the "ldap_bind_dn" field.
+func LdapBindDnContains(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldContains(FieldLdapBindDn, v))
+}
+
+// LdapBindDnHasPrefix applies the HasPrefix predicate on the "ldap_bind_dn" field.
+func LdapBindDnHasPrefix(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldHasPrefix(FieldLdapBindDn, v))
+}
+
+// LdapBindDnHasSuffix applies the HasSuffix predicate on the "ldap_bind_dn" field.
+func LdapBindDnHasSuffix(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldHasSuffix(FieldLdapBindDn, v))
+}
+
+// LdapBindDnIsNil applies the IsNil predicate on the "ldap_bind_dn" field.
+func LdapBindDnIsNil() predicate.Authentication {
+	return predicate.Authentication(sql.FieldIsNull(FieldLdapBindDn))
+}
+
+// LdapBindDnNotNil applies the NotNil predicate on the "ldap_bind_dn" field.
+func LdapBindDnNotNil() predicate.Authentication {
+	return predicate.Authentication(sql.FieldNotNull(FieldLdapBindDn))
+}
+
+// LdapBindDnEqualFold applies the EqualFold predicate on the "ldap_bind_dn" field.
+func LdapBindDnEqualFold(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldEqualFold(FieldLdapBindDn, v))
+}
+
+// LdapBindDnContainsFold applies the ContainsFold predicate on the "ldap_bind_dn" field.
+func LdapBindDnContainsFold(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldContainsFold(FieldLdapBindDn, v))
+}
+
+// LdapBindPasswordEQ applies the EQ predicate on the "ldap_bind_password" field.
+func LdapBindPasswordEQ(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldEQ(FieldLdapBindPassword, v))
+}
+
+// LdapBindPasswordNEQ applies the NEQ predicate on the "ldap_bind_password" field.
+func LdapBindPasswordNEQ(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldNEQ(FieldLdapBindPassword, v))
+}
+
+// LdapBindPasswordIn applies the In predicate on the "ldap_bind_password" field.
+func LdapBindPasswordIn(vs ...string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldIn(FieldLdapBindPassword, vs...))
+}
+
+// LdapBindPasswordNotIn applies the NotIn predicate on the "ldap_bind_password" field.
+func LdapBindPasswordNotIn(vs ...string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldNotIn(FieldLdapBindPassword, vs...))
+}
+
+// LdapBindPasswordGT applies the GT predicate on the "ldap_bind_password" field.
+func LdapBindPasswordGT(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldGT(FieldLdapBindPassword, v))
+}
+
+// LdapBindPasswordGTE applies the GTE predicate on the "ldap_bind_password" field.
+func LdapBindPasswordGTE(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldGTE(FieldLdapBindPassword, v))
+}
+
+// LdapBindPasswordLT applies the LT predicate on the "ldap_bind_password" field.
+func LdapBindPasswordLT(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldLT(FieldLdapBindPassword, v))
+}
+
+// LdapBindPasswordLTE applies the LTE predicate on the "ldap_bind_password" field.
+func LdapBindPasswordLTE(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldLTE(FieldLdapBindPassword, v))
+}
+
+// LdapBindPasswordContains applies the Contains predicate on the "ldap_bind_password" field.
+func LdapBindPasswordContains(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldContains(FieldLdapBindPassword, v))
+}
+
+// LdapBindPasswordHasPrefix applies the HasPrefix predicate on the "ldap_bind_password" field.
+func LdapBindPasswordHasPrefix(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldHasPrefix(FieldLdapBindPassword, v))
+}
+
+// LdapBindPasswordHasSuffix applies the HasSuffix predicate on the "ldap_bind_password" field.
+func LdapBindPasswordHasSuffix(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldHasSuffix(FieldLdapBindPassword, v))
+}
+
+// LdapBindPasswordIsNil applies the IsNil predicate on the "ldap_bind_password" field.
+func LdapBindPasswordIsNil() predicate.Authentication {
+	return predicate.Authentication(sql.FieldIsNull(FieldLdapBindPassword))
+}
+
+// LdapBindPasswordNotNil applies the NotNil predicate on the "ldap_bind_password" field.
+func LdapBindPasswordNotNil() predicate.Authentication {
+	return predicate.Authentication(sql.FieldNotNull(FieldLdapBindPassword))
+}
+
+// LdapBindPasswordEqualFold applies the EqualFold predicate on the "ldap_bind_password" field.
+func LdapBindPasswordEqualFold(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldEqualFold(FieldLdapBindPassword, v))
+}
+
+// LdapBindPasswordContainsFold applies the ContainsFold predicate on the "ldap_bind_password" field.
+func LdapBindPasswordContainsFold(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldContainsFold(FieldLdapBindPassword, v))
+}
+
+// LdapBaseDnEQ applies the EQ predicate on the "ldap_base_dn" field.
+func LdapBaseDnEQ(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldEQ(FieldLdapBaseDn, v))
+}
+
+// LdapBaseDnNEQ applies the NEQ predicate on the "ldap_base_dn" field.
+func LdapBaseDnNEQ(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldNEQ(FieldLdapBaseDn, v))
+}
+
+// LdapBaseDnIn applies the In predicate on the "ldap_base_dn" field.
+func LdapBaseDnIn(vs ...string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldIn(FieldLdapBaseDn, vs...))
+}
+
+// LdapBaseDnNotIn applies the NotIn predicate on the "ldap_base_dn" field.
+func LdapBaseDnNotIn(vs ...string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldNotIn(FieldLdapBaseDn, vs...))
+}
+
+// LdapBaseDnGT applies the GT predicate on the "ldap_base_dn" field.
+func LdapBaseDnGT(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldGT(FieldLdapBaseDn, v))
+}
+
+// LdapBaseDnGTE applies the GTE predicate on the "ldap_base_dn" field.
+func LdapBaseDnGTE(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldGTE(FieldLdapBaseDn, v))
+}
+
+// LdapBaseDnLT applies the LT predicate on the "ldap_base_dn" field.
+func LdapBaseDnLT(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldLT(FieldLdapBaseDn, v))
+}
+
+// LdapBaseDnLTE applies the LTE predicate on the "ldap_base_dn" field.
+func LdapBaseDnLTE(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldLTE(FieldLdapBaseDn, v))
+}
+
+// LdapBaseDnContains applies the Contains predicate on the "ldap_base_dn" field.
+func LdapBaseDnContains(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldContains(FieldLdapBaseDn, v))
+}
+
+// LdapBaseDnHasPrefix applies the HasPrefix predicate on the "ldap_base_dn" field.
+func LdapBaseDnHasPrefix(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldHasPrefix(FieldLdapBaseDn, v))
+}
+
+// LdapBaseDnHasSuffix applies the HasSuffix predicate on the "ldap_base_dn" field.
+func LdapBaseDnHasSuffix(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldHasSuffix(FieldLdapBaseDn, v))
+}
+
+// LdapBaseDnIsNil applies the IsNil predicate on the "ldap_base_dn" field.
+func LdapBaseDnIsNil() predicate.Authentication {
+	return predicate.Authentication(sql.FieldIsNull(FieldLdapBaseDn))
+}
+
+// LdapBaseDnNotNil applies the NotNil predicate on the "ldap_base_dn" field.
+func LdapBaseDnNotNil() predicate.Authentication {
+	return predicate.Authentication(sql.FieldNotNull(FieldLdapBaseDn))
+}
+
+// LdapBaseDnEqualFold applies the EqualFold predicate on the "ldap_base_dn" field.
+func LdapBaseDnEqualFold(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldEqualFold(FieldLdapBaseDn, v))
+}
+
+// LdapBaseDnContainsFold applies the ContainsFold predicate on the "ldap_base_dn" field.
+func LdapBaseDnContainsFold(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldContainsFold(FieldLdapBaseDn, v))
+}
+
+// LdapUserFilterEQ applies the EQ predicate on the "ldap_user_filter" field.
+func LdapUserFilterEQ(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldEQ(FieldLdapUserFilter, v))
+}
+
+// LdapUserFilterNEQ applies the NEQ predicate on the "ldap_user_filter" field.
+func LdapUserFilterNEQ(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldNEQ(FieldLdapUserFilter, v))
+}
+
+// LdapUserFilterIn applies the In predicate on the "ldap_user_filter" field.
+func LdapUserFilterIn(vs ...string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldIn(FieldLdapUserFilter, vs...))
+}
+
+// LdapUserFilterNotIn applies the NotIn predicate on the "ldap_user_filter" field.
+func LdapUserFilterNotIn(vs ...string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldNotIn(FieldLdapUserFilter, vs...))
+}
+
+// LdapUserFilterGT applies the GT predicate on the "ldap_user_filter" field.
+func LdapUserFilterGT(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldGT(FieldLdapUserFilter, v))
+}
+
+// LdapUserFilterGTE applies the GTE predicate on the "ldap_user_filter" field.
+func LdapUserFilterGTE(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldGTE(FieldLdapUserFilter, v))
+}
+
+// LdapUserFilterLT applies the LT predicate on the "ldap_user_filter" field.
+func LdapUserFilterLT(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldLT(FieldLdapUserFilter, v))
+}
+
+// LdapUserFilterLTE applies the LTE predicate on the "ldap_user_filter" field.
+func LdapUserFilterLTE(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldLTE(FieldLdapUserFilter, v))
+}
+
+// LdapUserFilterContains applies the Contains predicate on the "ldap_user_filter" field.
+func LdapUserFilterContains(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldContains(FieldLdapUserFilter, v))
+}
+
+// LdapUserFilterHasPrefix applies the HasPrefix predicate on the "ldap_user_filter" field.
+func LdapUserFilterHasPrefix(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldHasPrefix(FieldLdapUserFilter, v))
+}
+
+// LdapUserFilterHasSuffix applies the HasSuffix predicate on the "ldap_user_filter" field.
+func LdapUserFilterHasSuffix(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldHasSuffix(FieldLdapUserFilter, v))
+}
+
+// LdapUserFilterIsNil applies the IsNil predicate on the "ldap_user_filter" field.
+func LdapUserFilterIsNil() predicate.Authentication {
+	return predicate.Authentication(sql.FieldIsNull(FieldLdapUserFilter))
+}
+
+// LdapUserFilterNotNil applies the NotNil predicate on the "ldap_user_filter" field.
+func LdapUserFilterNotNil() predicate.Authentication {
+	return predicate.Authentication(sql.FieldNotNull(FieldLdapUserFilter))
+}
+
+// LdapUserFilterEqualFold applies the EqualFold predicate on the "ldap_user_filter" field.
+func LdapUserFilterEqualFold(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldEqualFold(FieldLdapUserFilter, v))
+}
+
+// LdapUserFilterContainsFold applies the ContainsFold predicate on the "ldap_user_filter" field.
+func LdapUserFilterContainsFold(v string) predicate.Authentication {
+	return predicate.Authentication(sql.FieldContainsFold(FieldLdapUserFilter, v))
 }
 
 // And groups predicates with the AND operator between them.

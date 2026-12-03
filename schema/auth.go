@@ -24,5 +24,13 @@ func (Authentication) Fields() []ent.Field {
 		field.Bool("OIDC_auto_create_account").Optional().Default(true),
 		field.Bool("OIDC_auto_approve").Optional().Default(true),
 		field.Bool("use_passwd").Optional().Default(true),
+		field.String("ldap_server").Optional().Default(""),
+		field.Int("ldap_port").Optional().Default(389),
+		field.Bool("ldap_use_tls").Optional().Default(false),
+		field.Bool("ldap_skip_verify").Optional().Default(false),
+		field.String("ldap_bind_dn").Optional().Default(""),
+		field.String("ldap_bind_password").Optional().Default(""),
+		field.String("ldap_base_dn").Optional().Default(""),
+		field.String("ldap_user_filter").Optional().Default(""),
 	}
 }

@@ -175,6 +175,118 @@ func (ac *AuthenticationCreate) SetNillableUsePasswd(b *bool) *AuthenticationCre
 	return ac
 }
 
+// SetLdapServer sets the "ldap_server" field.
+func (ac *AuthenticationCreate) SetLdapServer(s string) *AuthenticationCreate {
+	ac.mutation.SetLdapServer(s)
+	return ac
+}
+
+// SetNillableLdapServer sets the "ldap_server" field if the given value is not nil.
+func (ac *AuthenticationCreate) SetNillableLdapServer(s *string) *AuthenticationCreate {
+	if s != nil {
+		ac.SetLdapServer(*s)
+	}
+	return ac
+}
+
+// SetLdapPort sets the "ldap_port" field.
+func (ac *AuthenticationCreate) SetLdapPort(i int) *AuthenticationCreate {
+	ac.mutation.SetLdapPort(i)
+	return ac
+}
+
+// SetNillableLdapPort sets the "ldap_port" field if the given value is not nil.
+func (ac *AuthenticationCreate) SetNillableLdapPort(i *int) *AuthenticationCreate {
+	if i != nil {
+		ac.SetLdapPort(*i)
+	}
+	return ac
+}
+
+// SetLdapUseTLS sets the "ldap_use_tls" field.
+func (ac *AuthenticationCreate) SetLdapUseTLS(b bool) *AuthenticationCreate {
+	ac.mutation.SetLdapUseTLS(b)
+	return ac
+}
+
+// SetNillableLdapUseTLS sets the "ldap_use_tls" field if the given value is not nil.
+func (ac *AuthenticationCreate) SetNillableLdapUseTLS(b *bool) *AuthenticationCreate {
+	if b != nil {
+		ac.SetLdapUseTLS(*b)
+	}
+	return ac
+}
+
+// SetLdapSkipVerify sets the "ldap_skip_verify" field.
+func (ac *AuthenticationCreate) SetLdapSkipVerify(b bool) *AuthenticationCreate {
+	ac.mutation.SetLdapSkipVerify(b)
+	return ac
+}
+
+// SetNillableLdapSkipVerify sets the "ldap_skip_verify" field if the given value is not nil.
+func (ac *AuthenticationCreate) SetNillableLdapSkipVerify(b *bool) *AuthenticationCreate {
+	if b != nil {
+		ac.SetLdapSkipVerify(*b)
+	}
+	return ac
+}
+
+// SetLdapBindDn sets the "ldap_bind_dn" field.
+func (ac *AuthenticationCreate) SetLdapBindDn(s string) *AuthenticationCreate {
+	ac.mutation.SetLdapBindDn(s)
+	return ac
+}
+
+// SetNillableLdapBindDn sets the "ldap_bind_dn" field if the given value is not nil.
+func (ac *AuthenticationCreate) SetNillableLdapBindDn(s *string) *AuthenticationCreate {
+	if s != nil {
+		ac.SetLdapBindDn(*s)
+	}
+	return ac
+}
+
+// SetLdapBindPassword sets the "ldap_bind_password" field.
+func (ac *AuthenticationCreate) SetLdapBindPassword(s string) *AuthenticationCreate {
+	ac.mutation.SetLdapBindPassword(s)
+	return ac
+}
+
+// SetNillableLdapBindPassword sets the "ldap_bind_password" field if the given value is not nil.
+func (ac *AuthenticationCreate) SetNillableLdapBindPassword(s *string) *AuthenticationCreate {
+	if s != nil {
+		ac.SetLdapBindPassword(*s)
+	}
+	return ac
+}
+
+// SetLdapBaseDn sets the "ldap_base_dn" field.
+func (ac *AuthenticationCreate) SetLdapBaseDn(s string) *AuthenticationCreate {
+	ac.mutation.SetLdapBaseDn(s)
+	return ac
+}
+
+// SetNillableLdapBaseDn sets the "ldap_base_dn" field if the given value is not nil.
+func (ac *AuthenticationCreate) SetNillableLdapBaseDn(s *string) *AuthenticationCreate {
+	if s != nil {
+		ac.SetLdapBaseDn(*s)
+	}
+	return ac
+}
+
+// SetLdapUserFilter sets the "ldap_user_filter" field.
+func (ac *AuthenticationCreate) SetLdapUserFilter(s string) *AuthenticationCreate {
+	ac.mutation.SetLdapUserFilter(s)
+	return ac
+}
+
+// SetNillableLdapUserFilter sets the "ldap_user_filter" field if the given value is not nil.
+func (ac *AuthenticationCreate) SetNillableLdapUserFilter(s *string) *AuthenticationCreate {
+	if s != nil {
+		ac.SetLdapUserFilter(*s)
+	}
+	return ac
+}
+
 // Mutation returns the AuthenticationMutation object of the builder.
 func (ac *AuthenticationCreate) Mutation() *AuthenticationMutation {
 	return ac.mutation
@@ -254,6 +366,38 @@ func (ac *AuthenticationCreate) defaults() {
 		v := authentication.DefaultUsePasswd
 		ac.mutation.SetUsePasswd(v)
 	}
+	if _, ok := ac.mutation.LdapServer(); !ok {
+		v := authentication.DefaultLdapServer
+		ac.mutation.SetLdapServer(v)
+	}
+	if _, ok := ac.mutation.LdapPort(); !ok {
+		v := authentication.DefaultLdapPort
+		ac.mutation.SetLdapPort(v)
+	}
+	if _, ok := ac.mutation.LdapUseTLS(); !ok {
+		v := authentication.DefaultLdapUseTLS
+		ac.mutation.SetLdapUseTLS(v)
+	}
+	if _, ok := ac.mutation.LdapSkipVerify(); !ok {
+		v := authentication.DefaultLdapSkipVerify
+		ac.mutation.SetLdapSkipVerify(v)
+	}
+	if _, ok := ac.mutation.LdapBindDn(); !ok {
+		v := authentication.DefaultLdapBindDn
+		ac.mutation.SetLdapBindDn(v)
+	}
+	if _, ok := ac.mutation.LdapBindPassword(); !ok {
+		v := authentication.DefaultLdapBindPassword
+		ac.mutation.SetLdapBindPassword(v)
+	}
+	if _, ok := ac.mutation.LdapBaseDn(); !ok {
+		v := authentication.DefaultLdapBaseDn
+		ac.mutation.SetLdapBaseDn(v)
+	}
+	if _, ok := ac.mutation.LdapUserFilter(); !ok {
+		v := authentication.DefaultLdapUserFilter
+		ac.mutation.SetLdapUserFilter(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -328,6 +472,38 @@ func (ac *AuthenticationCreate) createSpec() (*Authentication, *sqlgraph.CreateS
 	if value, ok := ac.mutation.UsePasswd(); ok {
 		_spec.SetField(authentication.FieldUsePasswd, field.TypeBool, value)
 		_node.UsePasswd = value
+	}
+	if value, ok := ac.mutation.LdapServer(); ok {
+		_spec.SetField(authentication.FieldLdapServer, field.TypeString, value)
+		_node.LdapServer = value
+	}
+	if value, ok := ac.mutation.LdapPort(); ok {
+		_spec.SetField(authentication.FieldLdapPort, field.TypeInt, value)
+		_node.LdapPort = value
+	}
+	if value, ok := ac.mutation.LdapUseTLS(); ok {
+		_spec.SetField(authentication.FieldLdapUseTLS, field.TypeBool, value)
+		_node.LdapUseTLS = value
+	}
+	if value, ok := ac.mutation.LdapSkipVerify(); ok {
+		_spec.SetField(authentication.FieldLdapSkipVerify, field.TypeBool, value)
+		_node.LdapSkipVerify = value
+	}
+	if value, ok := ac.mutation.LdapBindDn(); ok {
+		_spec.SetField(authentication.FieldLdapBindDn, field.TypeString, value)
+		_node.LdapBindDn = value
+	}
+	if value, ok := ac.mutation.LdapBindPassword(); ok {
+		_spec.SetField(authentication.FieldLdapBindPassword, field.TypeString, value)
+		_node.LdapBindPassword = value
+	}
+	if value, ok := ac.mutation.LdapBaseDn(); ok {
+		_spec.SetField(authentication.FieldLdapBaseDn, field.TypeString, value)
+		_node.LdapBaseDn = value
+	}
+	if value, ok := ac.mutation.LdapUserFilter(); ok {
+		_spec.SetField(authentication.FieldLdapUserFilter, field.TypeString, value)
+		_node.LdapUserFilter = value
 	}
 	return _node, _spec
 }
@@ -576,6 +752,156 @@ func (u *AuthenticationUpsert) UpdateUsePasswd() *AuthenticationUpsert {
 // ClearUsePasswd clears the value of the "use_passwd" field.
 func (u *AuthenticationUpsert) ClearUsePasswd() *AuthenticationUpsert {
 	u.SetNull(authentication.FieldUsePasswd)
+	return u
+}
+
+// SetLdapServer sets the "ldap_server" field.
+func (u *AuthenticationUpsert) SetLdapServer(v string) *AuthenticationUpsert {
+	u.Set(authentication.FieldLdapServer, v)
+	return u
+}
+
+// UpdateLdapServer sets the "ldap_server" field to the value that was provided on create.
+func (u *AuthenticationUpsert) UpdateLdapServer() *AuthenticationUpsert {
+	u.SetExcluded(authentication.FieldLdapServer)
+	return u
+}
+
+// ClearLdapServer clears the value of the "ldap_server" field.
+func (u *AuthenticationUpsert) ClearLdapServer() *AuthenticationUpsert {
+	u.SetNull(authentication.FieldLdapServer)
+	return u
+}
+
+// SetLdapPort sets the "ldap_port" field.
+func (u *AuthenticationUpsert) SetLdapPort(v int) *AuthenticationUpsert {
+	u.Set(authentication.FieldLdapPort, v)
+	return u
+}
+
+// UpdateLdapPort sets the "ldap_port" field to the value that was provided on create.
+func (u *AuthenticationUpsert) UpdateLdapPort() *AuthenticationUpsert {
+	u.SetExcluded(authentication.FieldLdapPort)
+	return u
+}
+
+// AddLdapPort adds v to the "ldap_port" field.
+func (u *AuthenticationUpsert) AddLdapPort(v int) *AuthenticationUpsert {
+	u.Add(authentication.FieldLdapPort, v)
+	return u
+}
+
+// ClearLdapPort clears the value of the "ldap_port" field.
+func (u *AuthenticationUpsert) ClearLdapPort() *AuthenticationUpsert {
+	u.SetNull(authentication.FieldLdapPort)
+	return u
+}
+
+// SetLdapUseTLS sets the "ldap_use_tls" field.
+func (u *AuthenticationUpsert) SetLdapUseTLS(v bool) *AuthenticationUpsert {
+	u.Set(authentication.FieldLdapUseTLS, v)
+	return u
+}
+
+// UpdateLdapUseTLS sets the "ldap_use_tls" field to the value that was provided on create.
+func (u *AuthenticationUpsert) UpdateLdapUseTLS() *AuthenticationUpsert {
+	u.SetExcluded(authentication.FieldLdapUseTLS)
+	return u
+}
+
+// ClearLdapUseTLS clears the value of the "ldap_use_tls" field.
+func (u *AuthenticationUpsert) ClearLdapUseTLS() *AuthenticationUpsert {
+	u.SetNull(authentication.FieldLdapUseTLS)
+	return u
+}
+
+// SetLdapSkipVerify sets the "ldap_skip_verify" field.
+func (u *AuthenticationUpsert) SetLdapSkipVerify(v bool) *AuthenticationUpsert {
+	u.Set(authentication.FieldLdapSkipVerify, v)
+	return u
+}
+
+// UpdateLdapSkipVerify sets the "ldap_skip_verify" field to the value that was provided on create.
+func (u *AuthenticationUpsert) UpdateLdapSkipVerify() *AuthenticationUpsert {
+	u.SetExcluded(authentication.FieldLdapSkipVerify)
+	return u
+}
+
+// ClearLdapSkipVerify clears the value of the "ldap_skip_verify" field.
+func (u *AuthenticationUpsert) ClearLdapSkipVerify() *AuthenticationUpsert {
+	u.SetNull(authentication.FieldLdapSkipVerify)
+	return u
+}
+
+// SetLdapBindDn sets the "ldap_bind_dn" field.
+func (u *AuthenticationUpsert) SetLdapBindDn(v string) *AuthenticationUpsert {
+	u.Set(authentication.FieldLdapBindDn, v)
+	return u
+}
+
+// UpdateLdapBindDn sets the "ldap_bind_dn" field to the value that was provided on create.
+func (u *AuthenticationUpsert) UpdateLdapBindDn() *AuthenticationUpsert {
+	u.SetExcluded(authentication.FieldLdapBindDn)
+	return u
+}
+
+// ClearLdapBindDn clears the value of the "ldap_bind_dn" field.
+func (u *AuthenticationUpsert) ClearLdapBindDn() *AuthenticationUpsert {
+	u.SetNull(authentication.FieldLdapBindDn)
+	return u
+}
+
+// SetLdapBindPassword sets the "ldap_bind_password" field.
+func (u *AuthenticationUpsert) SetLdapBindPassword(v string) *AuthenticationUpsert {
+	u.Set(authentication.FieldLdapBindPassword, v)
+	return u
+}
+
+// UpdateLdapBindPassword sets the "ldap_bind_password" field to the value that was provided on create.
+func (u *AuthenticationUpsert) UpdateLdapBindPassword() *AuthenticationUpsert {
+	u.SetExcluded(authentication.FieldLdapBindPassword)
+	return u
+}
+
+// ClearLdapBindPassword clears the value of the "ldap_bind_password" field.
+func (u *AuthenticationUpsert) ClearLdapBindPassword() *AuthenticationUpsert {
+	u.SetNull(authentication.FieldLdapBindPassword)
+	return u
+}
+
+// SetLdapBaseDn sets the "ldap_base_dn" field.
+func (u *AuthenticationUpsert) SetLdapBaseDn(v string) *AuthenticationUpsert {
+	u.Set(authentication.FieldLdapBaseDn, v)
+	return u
+}
+
+// UpdateLdapBaseDn sets the "ldap_base_dn" field to the value that was provided on create.
+func (u *AuthenticationUpsert) UpdateLdapBaseDn() *AuthenticationUpsert {
+	u.SetExcluded(authentication.FieldLdapBaseDn)
+	return u
+}
+
+// ClearLdapBaseDn clears the value of the "ldap_base_dn" field.
+func (u *AuthenticationUpsert) ClearLdapBaseDn() *AuthenticationUpsert {
+	u.SetNull(authentication.FieldLdapBaseDn)
+	return u
+}
+
+// SetLdapUserFilter sets the "ldap_user_filter" field.
+func (u *AuthenticationUpsert) SetLdapUserFilter(v string) *AuthenticationUpsert {
+	u.Set(authentication.FieldLdapUserFilter, v)
+	return u
+}
+
+// UpdateLdapUserFilter sets the "ldap_user_filter" field to the value that was provided on create.
+func (u *AuthenticationUpsert) UpdateLdapUserFilter() *AuthenticationUpsert {
+	u.SetExcluded(authentication.FieldLdapUserFilter)
+	return u
+}
+
+// ClearLdapUserFilter clears the value of the "ldap_user_filter" field.
+func (u *AuthenticationUpsert) ClearLdapUserFilter() *AuthenticationUpsert {
+	u.SetNull(authentication.FieldLdapUserFilter)
 	return u
 }
 
@@ -847,6 +1173,181 @@ func (u *AuthenticationUpsertOne) UpdateUsePasswd() *AuthenticationUpsertOne {
 func (u *AuthenticationUpsertOne) ClearUsePasswd() *AuthenticationUpsertOne {
 	return u.Update(func(s *AuthenticationUpsert) {
 		s.ClearUsePasswd()
+	})
+}
+
+// SetLdapServer sets the "ldap_server" field.
+func (u *AuthenticationUpsertOne) SetLdapServer(v string) *AuthenticationUpsertOne {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.SetLdapServer(v)
+	})
+}
+
+// UpdateLdapServer sets the "ldap_server" field to the value that was provided on create.
+func (u *AuthenticationUpsertOne) UpdateLdapServer() *AuthenticationUpsertOne {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.UpdateLdapServer()
+	})
+}
+
+// ClearLdapServer clears the value of the "ldap_server" field.
+func (u *AuthenticationUpsertOne) ClearLdapServer() *AuthenticationUpsertOne {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.ClearLdapServer()
+	})
+}
+
+// SetLdapPort sets the "ldap_port" field.
+func (u *AuthenticationUpsertOne) SetLdapPort(v int) *AuthenticationUpsertOne {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.SetLdapPort(v)
+	})
+}
+
+// AddLdapPort adds v to the "ldap_port" field.
+func (u *AuthenticationUpsertOne) AddLdapPort(v int) *AuthenticationUpsertOne {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.AddLdapPort(v)
+	})
+}
+
+// UpdateLdapPort sets the "ldap_port" field to the value that was provided on create.
+func (u *AuthenticationUpsertOne) UpdateLdapPort() *AuthenticationUpsertOne {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.UpdateLdapPort()
+	})
+}
+
+// ClearLdapPort clears the value of the "ldap_port" field.
+func (u *AuthenticationUpsertOne) ClearLdapPort() *AuthenticationUpsertOne {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.ClearLdapPort()
+	})
+}
+
+// SetLdapUseTLS sets the "ldap_use_tls" field.
+func (u *AuthenticationUpsertOne) SetLdapUseTLS(v bool) *AuthenticationUpsertOne {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.SetLdapUseTLS(v)
+	})
+}
+
+// UpdateLdapUseTLS sets the "ldap_use_tls" field to the value that was provided on create.
+func (u *AuthenticationUpsertOne) UpdateLdapUseTLS() *AuthenticationUpsertOne {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.UpdateLdapUseTLS()
+	})
+}
+
+// ClearLdapUseTLS clears the value of the "ldap_use_tls" field.
+func (u *AuthenticationUpsertOne) ClearLdapUseTLS() *AuthenticationUpsertOne {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.ClearLdapUseTLS()
+	})
+}
+
+// SetLdapSkipVerify sets the "ldap_skip_verify" field.
+func (u *AuthenticationUpsertOne) SetLdapSkipVerify(v bool) *AuthenticationUpsertOne {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.SetLdapSkipVerify(v)
+	})
+}
+
+// UpdateLdapSkipVerify sets the "ldap_skip_verify" field to the value that was provided on create.
+func (u *AuthenticationUpsertOne) UpdateLdapSkipVerify() *AuthenticationUpsertOne {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.UpdateLdapSkipVerify()
+	})
+}
+
+// ClearLdapSkipVerify clears the value of the "ldap_skip_verify" field.
+func (u *AuthenticationUpsertOne) ClearLdapSkipVerify() *AuthenticationUpsertOne {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.ClearLdapSkipVerify()
+	})
+}
+
+// SetLdapBindDn sets the "ldap_bind_dn" field.
+func (u *AuthenticationUpsertOne) SetLdapBindDn(v string) *AuthenticationUpsertOne {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.SetLdapBindDn(v)
+	})
+}
+
+// UpdateLdapBindDn sets the "ldap_bind_dn" field to the value that was provided on create.
+func (u *AuthenticationUpsertOne) UpdateLdapBindDn() *AuthenticationUpsertOne {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.UpdateLdapBindDn()
+	})
+}
+
+// ClearLdapBindDn clears the value of the "ldap_bind_dn" field.
+func (u *AuthenticationUpsertOne) ClearLdapBindDn() *AuthenticationUpsertOne {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.ClearLdapBindDn()
+	})
+}
+
+// SetLdapBindPassword sets the "ldap_bind_password" field.
+func (u *AuthenticationUpsertOne) SetLdapBindPassword(v string) *AuthenticationUpsertOne {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.SetLdapBindPassword(v)
+	})
+}
+
+// UpdateLdapBindPassword sets the "ldap_bind_password" field to the value that was provided on create.
+func (u *AuthenticationUpsertOne) UpdateLdapBindPassword() *AuthenticationUpsertOne {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.UpdateLdapBindPassword()
+	})
+}
+
+// ClearLdapBindPassword clears the value of the "ldap_bind_password" field.
+func (u *AuthenticationUpsertOne) ClearLdapBindPassword() *AuthenticationUpsertOne {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.ClearLdapBindPassword()
+	})
+}
+
+// SetLdapBaseDn sets the "ldap_base_dn" field.
+func (u *AuthenticationUpsertOne) SetLdapBaseDn(v string) *AuthenticationUpsertOne {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.SetLdapBaseDn(v)
+	})
+}
+
+// UpdateLdapBaseDn sets the "ldap_base_dn" field to the value that was provided on create.
+func (u *AuthenticationUpsertOne) UpdateLdapBaseDn() *AuthenticationUpsertOne {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.UpdateLdapBaseDn()
+	})
+}
+
+// ClearLdapBaseDn clears the value of the "ldap_base_dn" field.
+func (u *AuthenticationUpsertOne) ClearLdapBaseDn() *AuthenticationUpsertOne {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.ClearLdapBaseDn()
+	})
+}
+
+// SetLdapUserFilter sets the "ldap_user_filter" field.
+func (u *AuthenticationUpsertOne) SetLdapUserFilter(v string) *AuthenticationUpsertOne {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.SetLdapUserFilter(v)
+	})
+}
+
+// UpdateLdapUserFilter sets the "ldap_user_filter" field to the value that was provided on create.
+func (u *AuthenticationUpsertOne) UpdateLdapUserFilter() *AuthenticationUpsertOne {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.UpdateLdapUserFilter()
+	})
+}
+
+// ClearLdapUserFilter clears the value of the "ldap_user_filter" field.
+func (u *AuthenticationUpsertOne) ClearLdapUserFilter() *AuthenticationUpsertOne {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.ClearLdapUserFilter()
 	})
 }
 
@@ -1282,6 +1783,181 @@ func (u *AuthenticationUpsertBulk) UpdateUsePasswd() *AuthenticationUpsertBulk {
 func (u *AuthenticationUpsertBulk) ClearUsePasswd() *AuthenticationUpsertBulk {
 	return u.Update(func(s *AuthenticationUpsert) {
 		s.ClearUsePasswd()
+	})
+}
+
+// SetLdapServer sets the "ldap_server" field.
+func (u *AuthenticationUpsertBulk) SetLdapServer(v string) *AuthenticationUpsertBulk {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.SetLdapServer(v)
+	})
+}
+
+// UpdateLdapServer sets the "ldap_server" field to the value that was provided on create.
+func (u *AuthenticationUpsertBulk) UpdateLdapServer() *AuthenticationUpsertBulk {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.UpdateLdapServer()
+	})
+}
+
+// ClearLdapServer clears the value of the "ldap_server" field.
+func (u *AuthenticationUpsertBulk) ClearLdapServer() *AuthenticationUpsertBulk {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.ClearLdapServer()
+	})
+}
+
+// SetLdapPort sets the "ldap_port" field.
+func (u *AuthenticationUpsertBulk) SetLdapPort(v int) *AuthenticationUpsertBulk {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.SetLdapPort(v)
+	})
+}
+
+// AddLdapPort adds v to the "ldap_port" field.
+func (u *AuthenticationUpsertBulk) AddLdapPort(v int) *AuthenticationUpsertBulk {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.AddLdapPort(v)
+	})
+}
+
+// UpdateLdapPort sets the "ldap_port" field to the value that was provided on create.
+func (u *AuthenticationUpsertBulk) UpdateLdapPort() *AuthenticationUpsertBulk {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.UpdateLdapPort()
+	})
+}
+
+// ClearLdapPort clears the value of the "ldap_port" field.
+func (u *AuthenticationUpsertBulk) ClearLdapPort() *AuthenticationUpsertBulk {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.ClearLdapPort()
+	})
+}
+
+// SetLdapUseTLS sets the "ldap_use_tls" field.
+func (u *AuthenticationUpsertBulk) SetLdapUseTLS(v bool) *AuthenticationUpsertBulk {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.SetLdapUseTLS(v)
+	})
+}
+
+// UpdateLdapUseTLS sets the "ldap_use_tls" field to the value that was provided on create.
+func (u *AuthenticationUpsertBulk) UpdateLdapUseTLS() *AuthenticationUpsertBulk {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.UpdateLdapUseTLS()
+	})
+}
+
+// ClearLdapUseTLS clears the value of the "ldap_use_tls" field.
+func (u *AuthenticationUpsertBulk) ClearLdapUseTLS() *AuthenticationUpsertBulk {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.ClearLdapUseTLS()
+	})
+}
+
+// SetLdapSkipVerify sets the "ldap_skip_verify" field.
+func (u *AuthenticationUpsertBulk) SetLdapSkipVerify(v bool) *AuthenticationUpsertBulk {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.SetLdapSkipVerify(v)
+	})
+}
+
+// UpdateLdapSkipVerify sets the "ldap_skip_verify" field to the value that was provided on create.
+func (u *AuthenticationUpsertBulk) UpdateLdapSkipVerify() *AuthenticationUpsertBulk {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.UpdateLdapSkipVerify()
+	})
+}
+
+// ClearLdapSkipVerify clears the value of the "ldap_skip_verify" field.
+func (u *AuthenticationUpsertBulk) ClearLdapSkipVerify() *AuthenticationUpsertBulk {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.ClearLdapSkipVerify()
+	})
+}
+
+// SetLdapBindDn sets the "ldap_bind_dn" field.
+func (u *AuthenticationUpsertBulk) SetLdapBindDn(v string) *AuthenticationUpsertBulk {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.SetLdapBindDn(v)
+	})
+}
+
+// UpdateLdapBindDn sets the "ldap_bind_dn" field to the value that was provided on create.
+func (u *AuthenticationUpsertBulk) UpdateLdapBindDn() *AuthenticationUpsertBulk {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.UpdateLdapBindDn()
+	})
+}
+
+// ClearLdapBindDn clears the value of the "ldap_bind_dn" field.
+func (u *AuthenticationUpsertBulk) ClearLdapBindDn() *AuthenticationUpsertBulk {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.ClearLdapBindDn()
+	})
+}
+
+// SetLdapBindPassword sets the "ldap_bind_password" field.
+func (u *AuthenticationUpsertBulk) SetLdapBindPassword(v string) *AuthenticationUpsertBulk {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.SetLdapBindPassword(v)
+	})
+}
+
+// UpdateLdapBindPassword sets the "ldap_bind_password" field to the value that was provided on create.
+func (u *AuthenticationUpsertBulk) UpdateLdapBindPassword() *AuthenticationUpsertBulk {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.UpdateLdapBindPassword()
+	})
+}
+
+// ClearLdapBindPassword clears the value of the "ldap_bind_password" field.
+func (u *AuthenticationUpsertBulk) ClearLdapBindPassword() *AuthenticationUpsertBulk {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.ClearLdapBindPassword()
+	})
+}
+
+// SetLdapBaseDn sets the "ldap_base_dn" field.
+func (u *AuthenticationUpsertBulk) SetLdapBaseDn(v string) *AuthenticationUpsertBulk {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.SetLdapBaseDn(v)
+	})
+}
+
+// UpdateLdapBaseDn sets the "ldap_base_dn" field to the value that was provided on create.
+func (u *AuthenticationUpsertBulk) UpdateLdapBaseDn() *AuthenticationUpsertBulk {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.UpdateLdapBaseDn()
+	})
+}
+
+// ClearLdapBaseDn clears the value of the "ldap_base_dn" field.
+func (u *AuthenticationUpsertBulk) ClearLdapBaseDn() *AuthenticationUpsertBulk {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.ClearLdapBaseDn()
+	})
+}
+
+// SetLdapUserFilter sets the "ldap_user_filter" field.
+func (u *AuthenticationUpsertBulk) SetLdapUserFilter(v string) *AuthenticationUpsertBulk {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.SetLdapUserFilter(v)
+	})
+}
+
+// UpdateLdapUserFilter sets the "ldap_user_filter" field to the value that was provided on create.
+func (u *AuthenticationUpsertBulk) UpdateLdapUserFilter() *AuthenticationUpsertBulk {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.UpdateLdapUserFilter()
+	})
+}
+
+// ClearLdapUserFilter clears the value of the "ldap_user_filter" field.
+func (u *AuthenticationUpsertBulk) ClearLdapUserFilter() *AuthenticationUpsertBulk {
+	return u.Update(func(s *AuthenticationUpsert) {
+		s.ClearLdapUserFilter()
 	})
 }
 

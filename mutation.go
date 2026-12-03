@@ -5201,6 +5201,15 @@ type AuthenticationMutation struct {
 	_OIDC_auto_create_account   *bool
 	_OIDC_auto_approve          *bool
 	use_passwd                  *bool
+	ldap_server                 *string
+	ldap_port                   *int
+	addldap_port                *int
+	ldap_use_tls                *bool
+	ldap_skip_verify            *bool
+	ldap_bind_dn                *string
+	ldap_bind_password          *string
+	ldap_base_dn                *string
+	ldap_user_filter            *string
 	clearedFields               map[string]struct{}
 	done                        bool
 	oldValue                    func(context.Context) (*Authentication, error)
@@ -5844,6 +5853,419 @@ func (m *AuthenticationMutation) ResetUsePasswd() {
 	delete(m.clearedFields, authentication.FieldUsePasswd)
 }
 
+// SetLdapServer sets the "ldap_server" field.
+func (m *AuthenticationMutation) SetLdapServer(s string) {
+	m.ldap_server = &s
+}
+
+// LdapServer returns the value of the "ldap_server" field in the mutation.
+func (m *AuthenticationMutation) LdapServer() (r string, exists bool) {
+	v := m.ldap_server
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLdapServer returns the old "ldap_server" field's value of the Authentication entity.
+// If the Authentication object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AuthenticationMutation) OldLdapServer(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLdapServer is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLdapServer requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLdapServer: %w", err)
+	}
+	return oldValue.LdapServer, nil
+}
+
+// ClearLdapServer clears the value of the "ldap_server" field.
+func (m *AuthenticationMutation) ClearLdapServer() {
+	m.ldap_server = nil
+	m.clearedFields[authentication.FieldLdapServer] = struct{}{}
+}
+
+// LdapServerCleared returns if the "ldap_server" field was cleared in this mutation.
+func (m *AuthenticationMutation) LdapServerCleared() bool {
+	_, ok := m.clearedFields[authentication.FieldLdapServer]
+	return ok
+}
+
+// ResetLdapServer resets all changes to the "ldap_server" field.
+func (m *AuthenticationMutation) ResetLdapServer() {
+	m.ldap_server = nil
+	delete(m.clearedFields, authentication.FieldLdapServer)
+}
+
+// SetLdapPort sets the "ldap_port" field.
+func (m *AuthenticationMutation) SetLdapPort(i int) {
+	m.ldap_port = &i
+	m.addldap_port = nil
+}
+
+// LdapPort returns the value of the "ldap_port" field in the mutation.
+func (m *AuthenticationMutation) LdapPort() (r int, exists bool) {
+	v := m.ldap_port
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLdapPort returns the old "ldap_port" field's value of the Authentication entity.
+// If the Authentication object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AuthenticationMutation) OldLdapPort(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLdapPort is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLdapPort requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLdapPort: %w", err)
+	}
+	return oldValue.LdapPort, nil
+}
+
+// AddLdapPort adds i to the "ldap_port" field.
+func (m *AuthenticationMutation) AddLdapPort(i int) {
+	if m.addldap_port != nil {
+		*m.addldap_port += i
+	} else {
+		m.addldap_port = &i
+	}
+}
+
+// AddedLdapPort returns the value that was added to the "ldap_port" field in this mutation.
+func (m *AuthenticationMutation) AddedLdapPort() (r int, exists bool) {
+	v := m.addldap_port
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLdapPort clears the value of the "ldap_port" field.
+func (m *AuthenticationMutation) ClearLdapPort() {
+	m.ldap_port = nil
+	m.addldap_port = nil
+	m.clearedFields[authentication.FieldLdapPort] = struct{}{}
+}
+
+// LdapPortCleared returns if the "ldap_port" field was cleared in this mutation.
+func (m *AuthenticationMutation) LdapPortCleared() bool {
+	_, ok := m.clearedFields[authentication.FieldLdapPort]
+	return ok
+}
+
+// ResetLdapPort resets all changes to the "ldap_port" field.
+func (m *AuthenticationMutation) ResetLdapPort() {
+	m.ldap_port = nil
+	m.addldap_port = nil
+	delete(m.clearedFields, authentication.FieldLdapPort)
+}
+
+// SetLdapUseTLS sets the "ldap_use_tls" field.
+func (m *AuthenticationMutation) SetLdapUseTLS(b bool) {
+	m.ldap_use_tls = &b
+}
+
+// LdapUseTLS returns the value of the "ldap_use_tls" field in the mutation.
+func (m *AuthenticationMutation) LdapUseTLS() (r bool, exists bool) {
+	v := m.ldap_use_tls
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLdapUseTLS returns the old "ldap_use_tls" field's value of the Authentication entity.
+// If the Authentication object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AuthenticationMutation) OldLdapUseTLS(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLdapUseTLS is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLdapUseTLS requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLdapUseTLS: %w", err)
+	}
+	return oldValue.LdapUseTLS, nil
+}
+
+// ClearLdapUseTLS clears the value of the "ldap_use_tls" field.
+func (m *AuthenticationMutation) ClearLdapUseTLS() {
+	m.ldap_use_tls = nil
+	m.clearedFields[authentication.FieldLdapUseTLS] = struct{}{}
+}
+
+// LdapUseTLSCleared returns if the "ldap_use_tls" field was cleared in this mutation.
+func (m *AuthenticationMutation) LdapUseTLSCleared() bool {
+	_, ok := m.clearedFields[authentication.FieldLdapUseTLS]
+	return ok
+}
+
+// ResetLdapUseTLS resets all changes to the "ldap_use_tls" field.
+func (m *AuthenticationMutation) ResetLdapUseTLS() {
+	m.ldap_use_tls = nil
+	delete(m.clearedFields, authentication.FieldLdapUseTLS)
+}
+
+// SetLdapSkipVerify sets the "ldap_skip_verify" field.
+func (m *AuthenticationMutation) SetLdapSkipVerify(b bool) {
+	m.ldap_skip_verify = &b
+}
+
+// LdapSkipVerify returns the value of the "ldap_skip_verify" field in the mutation.
+func (m *AuthenticationMutation) LdapSkipVerify() (r bool, exists bool) {
+	v := m.ldap_skip_verify
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLdapSkipVerify returns the old "ldap_skip_verify" field's value of the Authentication entity.
+// If the Authentication object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AuthenticationMutation) OldLdapSkipVerify(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLdapSkipVerify is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLdapSkipVerify requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLdapSkipVerify: %w", err)
+	}
+	return oldValue.LdapSkipVerify, nil
+}
+
+// ClearLdapSkipVerify clears the value of the "ldap_skip_verify" field.
+func (m *AuthenticationMutation) ClearLdapSkipVerify() {
+	m.ldap_skip_verify = nil
+	m.clearedFields[authentication.FieldLdapSkipVerify] = struct{}{}
+}
+
+// LdapSkipVerifyCleared returns if the "ldap_skip_verify" field was cleared in this mutation.
+func (m *AuthenticationMutation) LdapSkipVerifyCleared() bool {
+	_, ok := m.clearedFields[authentication.FieldLdapSkipVerify]
+	return ok
+}
+
+// ResetLdapSkipVerify resets all changes to the "ldap_skip_verify" field.
+func (m *AuthenticationMutation) ResetLdapSkipVerify() {
+	m.ldap_skip_verify = nil
+	delete(m.clearedFields, authentication.FieldLdapSkipVerify)
+}
+
+// SetLdapBindDn sets the "ldap_bind_dn" field.
+func (m *AuthenticationMutation) SetLdapBindDn(s string) {
+	m.ldap_bind_dn = &s
+}
+
+// LdapBindDn returns the value of the "ldap_bind_dn" field in the mutation.
+func (m *AuthenticationMutation) LdapBindDn() (r string, exists bool) {
+	v := m.ldap_bind_dn
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLdapBindDn returns the old "ldap_bind_dn" field's value of the Authentication entity.
+// If the Authentication object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AuthenticationMutation) OldLdapBindDn(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLdapBindDn is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLdapBindDn requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLdapBindDn: %w", err)
+	}
+	return oldValue.LdapBindDn, nil
+}
+
+// ClearLdapBindDn clears the value of the "ldap_bind_dn" field.
+func (m *AuthenticationMutation) ClearLdapBindDn() {
+	m.ldap_bind_dn = nil
+	m.clearedFields[authentication.FieldLdapBindDn] = struct{}{}
+}
+
+// LdapBindDnCleared returns if the "ldap_bind_dn" field was cleared in this mutation.
+func (m *AuthenticationMutation) LdapBindDnCleared() bool {
+	_, ok := m.clearedFields[authentication.FieldLdapBindDn]
+	return ok
+}
+
+// ResetLdapBindDn resets all changes to the "ldap_bind_dn" field.
+func (m *AuthenticationMutation) ResetLdapBindDn() {
+	m.ldap_bind_dn = nil
+	delete(m.clearedFields, authentication.FieldLdapBindDn)
+}
+
+// SetLdapBindPassword sets the "ldap_bind_password" field.
+func (m *AuthenticationMutation) SetLdapBindPassword(s string) {
+	m.ldap_bind_password = &s
+}
+
+// LdapBindPassword returns the value of the "ldap_bind_password" field in the mutation.
+func (m *AuthenticationMutation) LdapBindPassword() (r string, exists bool) {
+	v := m.ldap_bind_password
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLdapBindPassword returns the old "ldap_bind_password" field's value of the Authentication entity.
+// If the Authentication object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AuthenticationMutation) OldLdapBindPassword(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLdapBindPassword is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLdapBindPassword requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLdapBindPassword: %w", err)
+	}
+	return oldValue.LdapBindPassword, nil
+}
+
+// ClearLdapBindPassword clears the value of the "ldap_bind_password" field.
+func (m *AuthenticationMutation) ClearLdapBindPassword() {
+	m.ldap_bind_password = nil
+	m.clearedFields[authentication.FieldLdapBindPassword] = struct{}{}
+}
+
+// LdapBindPasswordCleared returns if the "ldap_bind_password" field was cleared in this mutation.
+func (m *AuthenticationMutation) LdapBindPasswordCleared() bool {
+	_, ok := m.clearedFields[authentication.FieldLdapBindPassword]
+	return ok
+}
+
+// ResetLdapBindPassword resets all changes to the "ldap_bind_password" field.
+func (m *AuthenticationMutation) ResetLdapBindPassword() {
+	m.ldap_bind_password = nil
+	delete(m.clearedFields, authentication.FieldLdapBindPassword)
+}
+
+// SetLdapBaseDn sets the "ldap_base_dn" field.
+func (m *AuthenticationMutation) SetLdapBaseDn(s string) {
+	m.ldap_base_dn = &s
+}
+
+// LdapBaseDn returns the value of the "ldap_base_dn" field in the mutation.
+func (m *AuthenticationMutation) LdapBaseDn() (r string, exists bool) {
+	v := m.ldap_base_dn
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLdapBaseDn returns the old "ldap_base_dn" field's value of the Authentication entity.
+// If the Authentication object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AuthenticationMutation) OldLdapBaseDn(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLdapBaseDn is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLdapBaseDn requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLdapBaseDn: %w", err)
+	}
+	return oldValue.LdapBaseDn, nil
+}
+
+// ClearLdapBaseDn clears the value of the "ldap_base_dn" field.
+func (m *AuthenticationMutation) ClearLdapBaseDn() {
+	m.ldap_base_dn = nil
+	m.clearedFields[authentication.FieldLdapBaseDn] = struct{}{}
+}
+
+// LdapBaseDnCleared returns if the "ldap_base_dn" field was cleared in this mutation.
+func (m *AuthenticationMutation) LdapBaseDnCleared() bool {
+	_, ok := m.clearedFields[authentication.FieldLdapBaseDn]
+	return ok
+}
+
+// ResetLdapBaseDn resets all changes to the "ldap_base_dn" field.
+func (m *AuthenticationMutation) ResetLdapBaseDn() {
+	m.ldap_base_dn = nil
+	delete(m.clearedFields, authentication.FieldLdapBaseDn)
+}
+
+// SetLdapUserFilter sets the "ldap_user_filter" field.
+func (m *AuthenticationMutation) SetLdapUserFilter(s string) {
+	m.ldap_user_filter = &s
+}
+
+// LdapUserFilter returns the value of the "ldap_user_filter" field in the mutation.
+func (m *AuthenticationMutation) LdapUserFilter() (r string, exists bool) {
+	v := m.ldap_user_filter
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLdapUserFilter returns the old "ldap_user_filter" field's value of the Authentication entity.
+// If the Authentication object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AuthenticationMutation) OldLdapUserFilter(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLdapUserFilter is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLdapUserFilter requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLdapUserFilter: %w", err)
+	}
+	return oldValue.LdapUserFilter, nil
+}
+
+// ClearLdapUserFilter clears the value of the "ldap_user_filter" field.
+func (m *AuthenticationMutation) ClearLdapUserFilter() {
+	m.ldap_user_filter = nil
+	m.clearedFields[authentication.FieldLdapUserFilter] = struct{}{}
+}
+
+// LdapUserFilterCleared returns if the "ldap_user_filter" field was cleared in this mutation.
+func (m *AuthenticationMutation) LdapUserFilterCleared() bool {
+	_, ok := m.clearedFields[authentication.FieldLdapUserFilter]
+	return ok
+}
+
+// ResetLdapUserFilter resets all changes to the "ldap_user_filter" field.
+func (m *AuthenticationMutation) ResetLdapUserFilter() {
+	m.ldap_user_filter = nil
+	delete(m.clearedFields, authentication.FieldLdapUserFilter)
+}
+
 // Where appends a list predicates to the AuthenticationMutation builder.
 func (m *AuthenticationMutation) Where(ps ...predicate.Authentication) {
 	m.predicates = append(m.predicates, ps...)
@@ -5878,7 +6300,7 @@ func (m *AuthenticationMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AuthenticationMutation) Fields() []string {
-	fields := make([]string, 0, 11)
+	fields := make([]string, 0, 19)
 	if m.use_certificates != nil {
 		fields = append(fields, authentication.FieldUseCertificates)
 	}
@@ -5912,6 +6334,30 @@ func (m *AuthenticationMutation) Fields() []string {
 	if m.use_passwd != nil {
 		fields = append(fields, authentication.FieldUsePasswd)
 	}
+	if m.ldap_server != nil {
+		fields = append(fields, authentication.FieldLdapServer)
+	}
+	if m.ldap_port != nil {
+		fields = append(fields, authentication.FieldLdapPort)
+	}
+	if m.ldap_use_tls != nil {
+		fields = append(fields, authentication.FieldLdapUseTLS)
+	}
+	if m.ldap_skip_verify != nil {
+		fields = append(fields, authentication.FieldLdapSkipVerify)
+	}
+	if m.ldap_bind_dn != nil {
+		fields = append(fields, authentication.FieldLdapBindDn)
+	}
+	if m.ldap_bind_password != nil {
+		fields = append(fields, authentication.FieldLdapBindPassword)
+	}
+	if m.ldap_base_dn != nil {
+		fields = append(fields, authentication.FieldLdapBaseDn)
+	}
+	if m.ldap_user_filter != nil {
+		fields = append(fields, authentication.FieldLdapUserFilter)
+	}
 	return fields
 }
 
@@ -5942,6 +6388,22 @@ func (m *AuthenticationMutation) Field(name string) (ent.Value, bool) {
 		return m.OIDCAutoApprove()
 	case authentication.FieldUsePasswd:
 		return m.UsePasswd()
+	case authentication.FieldLdapServer:
+		return m.LdapServer()
+	case authentication.FieldLdapPort:
+		return m.LdapPort()
+	case authentication.FieldLdapUseTLS:
+		return m.LdapUseTLS()
+	case authentication.FieldLdapSkipVerify:
+		return m.LdapSkipVerify()
+	case authentication.FieldLdapBindDn:
+		return m.LdapBindDn()
+	case authentication.FieldLdapBindPassword:
+		return m.LdapBindPassword()
+	case authentication.FieldLdapBaseDn:
+		return m.LdapBaseDn()
+	case authentication.FieldLdapUserFilter:
+		return m.LdapUserFilter()
 	}
 	return nil, false
 }
@@ -5973,6 +6435,22 @@ func (m *AuthenticationMutation) OldField(ctx context.Context, name string) (ent
 		return m.OldOIDCAutoApprove(ctx)
 	case authentication.FieldUsePasswd:
 		return m.OldUsePasswd(ctx)
+	case authentication.FieldLdapServer:
+		return m.OldLdapServer(ctx)
+	case authentication.FieldLdapPort:
+		return m.OldLdapPort(ctx)
+	case authentication.FieldLdapUseTLS:
+		return m.OldLdapUseTLS(ctx)
+	case authentication.FieldLdapSkipVerify:
+		return m.OldLdapSkipVerify(ctx)
+	case authentication.FieldLdapBindDn:
+		return m.OldLdapBindDn(ctx)
+	case authentication.FieldLdapBindPassword:
+		return m.OldLdapBindPassword(ctx)
+	case authentication.FieldLdapBaseDn:
+		return m.OldLdapBaseDn(ctx)
+	case authentication.FieldLdapUserFilter:
+		return m.OldLdapUserFilter(ctx)
 	}
 	return nil, fmt.Errorf("unknown Authentication field %s", name)
 }
@@ -6059,6 +6537,62 @@ func (m *AuthenticationMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetUsePasswd(v)
 		return nil
+	case authentication.FieldLdapServer:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLdapServer(v)
+		return nil
+	case authentication.FieldLdapPort:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLdapPort(v)
+		return nil
+	case authentication.FieldLdapUseTLS:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLdapUseTLS(v)
+		return nil
+	case authentication.FieldLdapSkipVerify:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLdapSkipVerify(v)
+		return nil
+	case authentication.FieldLdapBindDn:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLdapBindDn(v)
+		return nil
+	case authentication.FieldLdapBindPassword:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLdapBindPassword(v)
+		return nil
+	case authentication.FieldLdapBaseDn:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLdapBaseDn(v)
+		return nil
+	case authentication.FieldLdapUserFilter:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLdapUserFilter(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Authentication field %s", name)
 }
@@ -6066,13 +6600,21 @@ func (m *AuthenticationMutation) SetField(name string, value ent.Value) error {
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
 func (m *AuthenticationMutation) AddedFields() []string {
-	return nil
+	var fields []string
+	if m.addldap_port != nil {
+		fields = append(fields, authentication.FieldLdapPort)
+	}
+	return fields
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
 func (m *AuthenticationMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case authentication.FieldLdapPort:
+		return m.AddedLdapPort()
+	}
 	return nil, false
 }
 
@@ -6081,6 +6623,13 @@ func (m *AuthenticationMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *AuthenticationMutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case authentication.FieldLdapPort:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLdapPort(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Authentication numeric field %s", name)
 }
@@ -6121,6 +6670,30 @@ func (m *AuthenticationMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(authentication.FieldUsePasswd) {
 		fields = append(fields, authentication.FieldUsePasswd)
+	}
+	if m.FieldCleared(authentication.FieldLdapServer) {
+		fields = append(fields, authentication.FieldLdapServer)
+	}
+	if m.FieldCleared(authentication.FieldLdapPort) {
+		fields = append(fields, authentication.FieldLdapPort)
+	}
+	if m.FieldCleared(authentication.FieldLdapUseTLS) {
+		fields = append(fields, authentication.FieldLdapUseTLS)
+	}
+	if m.FieldCleared(authentication.FieldLdapSkipVerify) {
+		fields = append(fields, authentication.FieldLdapSkipVerify)
+	}
+	if m.FieldCleared(authentication.FieldLdapBindDn) {
+		fields = append(fields, authentication.FieldLdapBindDn)
+	}
+	if m.FieldCleared(authentication.FieldLdapBindPassword) {
+		fields = append(fields, authentication.FieldLdapBindPassword)
+	}
+	if m.FieldCleared(authentication.FieldLdapBaseDn) {
+		fields = append(fields, authentication.FieldLdapBaseDn)
+	}
+	if m.FieldCleared(authentication.FieldLdapUserFilter) {
+		fields = append(fields, authentication.FieldLdapUserFilter)
 	}
 	return fields
 }
@@ -6169,6 +6742,30 @@ func (m *AuthenticationMutation) ClearField(name string) error {
 	case authentication.FieldUsePasswd:
 		m.ClearUsePasswd()
 		return nil
+	case authentication.FieldLdapServer:
+		m.ClearLdapServer()
+		return nil
+	case authentication.FieldLdapPort:
+		m.ClearLdapPort()
+		return nil
+	case authentication.FieldLdapUseTLS:
+		m.ClearLdapUseTLS()
+		return nil
+	case authentication.FieldLdapSkipVerify:
+		m.ClearLdapSkipVerify()
+		return nil
+	case authentication.FieldLdapBindDn:
+		m.ClearLdapBindDn()
+		return nil
+	case authentication.FieldLdapBindPassword:
+		m.ClearLdapBindPassword()
+		return nil
+	case authentication.FieldLdapBaseDn:
+		m.ClearLdapBaseDn()
+		return nil
+	case authentication.FieldLdapUserFilter:
+		m.ClearLdapUserFilter()
+		return nil
 	}
 	return fmt.Errorf("unknown Authentication nullable field %s", name)
 }
@@ -6209,6 +6806,30 @@ func (m *AuthenticationMutation) ResetField(name string) error {
 		return nil
 	case authentication.FieldUsePasswd:
 		m.ResetUsePasswd()
+		return nil
+	case authentication.FieldLdapServer:
+		m.ResetLdapServer()
+		return nil
+	case authentication.FieldLdapPort:
+		m.ResetLdapPort()
+		return nil
+	case authentication.FieldLdapUseTLS:
+		m.ResetLdapUseTLS()
+		return nil
+	case authentication.FieldLdapSkipVerify:
+		m.ResetLdapSkipVerify()
+		return nil
+	case authentication.FieldLdapBindDn:
+		m.ResetLdapBindDn()
+		return nil
+	case authentication.FieldLdapBindPassword:
+		m.ResetLdapBindPassword()
+		return nil
+	case authentication.FieldLdapBaseDn:
+		m.ResetLdapBaseDn()
+		return nil
+	case authentication.FieldLdapUserFilter:
+		m.ResetLdapUserFilter()
 		return nil
 	}
 	return fmt.Errorf("unknown Authentication field %s", name)

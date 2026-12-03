@@ -123,6 +123,14 @@ var (
 		{Name: "oidc_auto_create_account", Type: field.TypeBool, Nullable: true, Default: true},
 		{Name: "oidc_auto_approve", Type: field.TypeBool, Nullable: true, Default: true},
 		{Name: "use_passwd", Type: field.TypeBool, Nullable: true, Default: true},
+		{Name: "ldap_server", Type: field.TypeString, Nullable: true, Default: ""},
+		{Name: "ldap_port", Type: field.TypeInt, Nullable: true, Default: 389},
+		{Name: "ldap_use_tls", Type: field.TypeBool, Nullable: true, Default: false},
+		{Name: "ldap_skip_verify", Type: field.TypeBool, Nullable: true, Default: false},
+		{Name: "ldap_bind_dn", Type: field.TypeString, Nullable: true, Default: ""},
+		{Name: "ldap_bind_password", Type: field.TypeString, Nullable: true, Default: ""},
+		{Name: "ldap_base_dn", Type: field.TypeString, Nullable: true, Default: ""},
+		{Name: "ldap_user_filter", Type: field.TypeString, Nullable: true, Default: ""},
 	}
 	// AuthenticationsTable holds the schema information for the "authentications" table.
 	AuthenticationsTable = &schema.Table{

@@ -37,8 +37,24 @@ type Authentication struct {
 	// OIDCAutoApprove holds the value of the "OIDC_auto_approve" field.
 	OIDCAutoApprove bool `json:"OIDC_auto_approve,omitempty"`
 	// UsePasswd holds the value of the "use_passwd" field.
-	UsePasswd    bool `json:"use_passwd,omitempty"`
-	selectValues sql.SelectValues
+	UsePasswd bool `json:"use_passwd,omitempty"`
+	// LdapServer holds the value of the "ldap_server" field.
+	LdapServer string `json:"ldap_server,omitempty"`
+	// LdapPort holds the value of the "ldap_port" field.
+	LdapPort int `json:"ldap_port,omitempty"`
+	// LdapUseTLS holds the value of the "ldap_use_tls" field.
+	LdapUseTLS bool `json:"ldap_use_tls,omitempty"`
+	// LdapSkipVerify holds the value of the "ldap_skip_verify" field.
+	LdapSkipVerify bool `json:"ldap_skip_verify,omitempty"`
+	// LdapBindDn holds the value of the "ldap_bind_dn" field.
+	LdapBindDn string `json:"ldap_bind_dn,omitempty"`
+	// LdapBindPassword holds the value of the "ldap_bind_password" field.
+	LdapBindPassword string `json:"ldap_bind_password,omitempty"`
+	// LdapBaseDn holds the value of the "ldap_base_dn" field.
+	LdapBaseDn string `json:"ldap_base_dn,omitempty"`
+	// LdapUserFilter holds the value of the "ldap_user_filter" field.
+	LdapUserFilter string `json:"ldap_user_filter,omitempty"`
+	selectValues   sql.SelectValues
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -46,11 +62,11 @@ func (*Authentication) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case authentication.FieldUseCertificates, authentication.FieldAllowRegister, authentication.FieldUseOIDC, authentication.FieldOIDCAutoCreateAccount, authentication.FieldOIDCAutoApprove, authentication.FieldUsePasswd:
+		case authentication.FieldUseCertificates, authentication.FieldAllowRegister, authentication.FieldUseOIDC, authentication.FieldOIDCAutoCreateAccount, authentication.FieldOIDCAutoApprove, authentication.FieldUsePasswd, authentication.FieldLdapUseTLS, authentication.FieldLdapSkipVerify:
 			values[i] = new(sql.NullBool)
-		case authentication.FieldID:
+		case authentication.FieldID, authentication.FieldLdapPort:
 			values[i] = new(sql.NullInt64)
-		case authentication.FieldOIDCProvider, authentication.FieldOIDCIssuerURL, authentication.FieldOIDCClientID, authentication.FieldOIDCRole, authentication.FieldOIDCCookieEncriptionKey:
+		case authentication.FieldOIDCProvider, authentication.FieldOIDCIssuerURL, authentication.FieldOIDCClientID, authentication.FieldOIDCRole, authentication.FieldOIDCCookieEncriptionKey, authentication.FieldLdapServer, authentication.FieldLdapBindDn, authentication.FieldLdapBindPassword, authentication.FieldLdapBaseDn, authentication.FieldLdapUserFilter:
 			values[i] = new(sql.NullString)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -139,6 +155,54 @@ func (a *Authentication) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				a.UsePasswd = value.Bool
 			}
+		case authentication.FieldLdapServer:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field ldap_server", values[i])
+			} else if value.Valid {
+				a.LdapServer = value.String
+			}
+		case authentication.FieldLdapPort:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field ldap_port", values[i])
+			} else if value.Valid {
+				a.LdapPort = int(value.Int64)
+			}
+		case authentication.FieldLdapUseTLS:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field ldap_use_tls", values[i])
+			} else if value.Valid {
+				a.LdapUseTLS = value.Bool
+			}
+		case authentication.FieldLdapSkipVerify:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field ldap_skip_verify", values[i])
+			} else if value.Valid {
+				a.LdapSkipVerify = value.Bool
+			}
+		case authentication.FieldLdapBindDn:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field ldap_bind_dn", values[i])
+			} else if value.Valid {
+				a.LdapBindDn = value.String
+			}
+		case authentication.FieldLdapBindPassword:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field ldap_bind_password", values[i])
+			} else if value.Valid {
+				a.LdapBindPassword = value.String
+			}
+		case authentication.FieldLdapBaseDn:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field ldap_base_dn", values[i])
+			} else if value.Valid {
+				a.LdapBaseDn = value.String
+			}
+		case authentication.FieldLdapUserFilter:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field ldap_user_filter", values[i])
+			} else if value.Valid {
+				a.LdapUserFilter = value.String
+			}
 		default:
 			a.selectValues.Set(columns[i], values[i])
 		}
@@ -207,6 +271,30 @@ func (a *Authentication) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("use_passwd=")
 	builder.WriteString(fmt.Sprintf("%v", a.UsePasswd))
+	builder.WriteString(", ")
+	builder.WriteString("ldap_server=")
+	builder.WriteString(a.LdapServer)
+	builder.WriteString(", ")
+	builder.WriteString("ldap_port=")
+	builder.WriteString(fmt.Sprintf("%v", a.LdapPort))
+	builder.WriteString(", ")
+	builder.WriteString("ldap_use_tls=")
+	builder.WriteString(fmt.Sprintf("%v", a.LdapUseTLS))
+	builder.WriteString(", ")
+	builder.WriteString("ldap_skip_verify=")
+	builder.WriteString(fmt.Sprintf("%v", a.LdapSkipVerify))
+	builder.WriteString(", ")
+	builder.WriteString("ldap_bind_dn=")
+	builder.WriteString(a.LdapBindDn)
+	builder.WriteString(", ")
+	builder.WriteString("ldap_bind_password=")
+	builder.WriteString(a.LdapBindPassword)
+	builder.WriteString(", ")
+	builder.WriteString("ldap_base_dn=")
+	builder.WriteString(a.LdapBaseDn)
+	builder.WriteString(", ")
+	builder.WriteString("ldap_user_filter=")
+	builder.WriteString(a.LdapUserFilter)
 	builder.WriteByte(')')
 	return builder.String()
 }
